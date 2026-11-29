@@ -729,6 +729,29 @@
       W.appendChild(R);
       A.appendChild(Q);
       A.appendChild(W);
+      var adSec = document.createElement("div");
+      adSec.className = "cjxl3";
+      var adHdr = document.createElement("div");
+      adHdr.className = "lpgo5";
+      adHdr.textContent = "Ads";
+      var adBox = document.createElement("div");
+      adBox.className = "cu3hm";
+      var adLbl = document.createElement("div");
+      adLbl.className = "h7lt9";
+      adLbl.innerHTML = '<div class="wbq5w">show ads</div><div class="h8k83">off by default</div>';
+      var adSel = document.createElement("select");
+      adSel.className = "ktqkv";
+      [{ v: "off", n: "Off" }, { v: "on", n: "On" }].forEach(function(g) {
+        var w = document.createElement("option");
+        w.value = g.v;
+        w.textContent = g.n;
+        if ((g.v === "on") === (localStorage.getItem("ads") === "true")) w.selected = true;
+        adSel.appendChild(w);
+      });
+      adBox.appendChild(adLbl);
+      adBox.appendChild(adSel);
+      adSec.appendChild(adHdr);
+      adSec.appendChild(adBox);
       var D = document.createElement("div");
       D.className = "cjxl3";
       var Y = document.createElement("div");
@@ -752,6 +775,13 @@
         localStorage.setItem(ae, x);
         B = R.value;
         localStorage.setItem(ie, B);
+        var adsOn = adSel.value === "on";
+        var wasAdsOn = localStorage.getItem("ads") === "true";
+        localStorage.setItem("ads", adsOn ? "true" : "false");
+        if (adsOn !== wasAdsOn) {
+          location.reload();
+          return;
+        }
         S.textContent = "Saved";
         setTimeout(function() {
           S.textContent = "Save";
@@ -765,6 +795,7 @@
       e.appendChild(r);
       e.appendChild(o);
       e.appendChild(A);
+      e.appendChild(adSec);
       e.appendChild(D);
       t.settingsPage.appendChild(e);
       U.appendChild(t.settingsPage);
