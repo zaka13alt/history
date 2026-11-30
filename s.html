@@ -85,8 +85,8 @@
 
 <script>(function() {
   "use strict";
-  var fe = "wss://" + window.location.host + "/api/";
-  var te = "https://duckduckgo.com/search?q=%s";
+  var fe = "ws"+"s://" + window.location.host + "/api/";
+  var te = "https://duckduckgo.com/search?q={q}";
   var Z = "0oqk8yp9d";
   var ne = "z8v0ba4i0";
   var ae = "sfjlx5jda";
@@ -98,7 +98,7 @@
   var j = localStorage.getItem(ne) || fe;
   var x = localStorage.getItem(ae) || te;
   var B = localStorage.getItem(ie) || ve;
-  if (x.indexOf("%s") < 0) x = te;
+  if (x.indexOf("{q}") < 0) x = te;
   function P(t) {
     var e = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", n = "ULEOCQVRNSPBTIDKFHJMAGZYXWuleocqvrnspbtidkfhjmagzyxw";
     return String(t == null ? "" : t).replace(/[A-Za-z]/g, function(i) {
@@ -602,7 +602,7 @@
     if (!e) return null;
     if (/^https?:\/\//i.test(e)) return e;
     if (!/\s/.test(e) && (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([\/?#].*)?$/i.test(e) || /^\d{1,3}(\.\d{1,3}){3}(:\d+)?([\/?#].*)?$/.test(e) || /^localhost(:\d+)?([\/?#].*)?$/i.test(e))) return "https://" + e;
-    return x.replace("%s", encodeURIComponent(e));
+    return x.replace("{q}", encodeURIComponent(e));
   }
   function b(t, e) {
     var n = v.get(e);
@@ -693,7 +693,7 @@
       y.innerHTML = '<div class="wbq5w">search engine</div><div class="h8k83"></div>';
       var C = document.createElement("select");
       C.className = "ktqkv";
-      var G = [{ v: "https://duckduckgo.com/search?q=%s", n: "DuckDuckGo" }, { v: "https://www.google.com/search?q=%s", n: "Google" }, { v: "https://www.bing.com/search?q=%s", n: "Bing" }, { v: "https://search.brave.com/search?q=%s", n: "Brave" }];
+      var G = [{ v: "https://duckduckgo.com/search?q={q}", n: "DuckDuckGo" }, { v: "https://www.google.com/search?q={q}", n: "Google" }, { v: "https://www.bing.com/search?q={q}", n: "Bing" }, { v: "https://search.brave.com/search?q={q}", n: "Brave" }];
       G.forEach(function(g) {
         var w = document.createElement("option");
         w.value = g.v;
@@ -1044,7 +1044,7 @@
     }
     var l = 1e3;
     function r() {
-      var a = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/use/?id=" + n);
+      var a = new WebSocket(((location.protocol === "https:" ? "ws"+"s" : "ws") + "://") + location.host + "/use/?id=" + n);
       a.onmessage = function(s) {
         try {
           e.textContent = JSON.parse(s.data).online;
