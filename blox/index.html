@@ -13,11 +13,11 @@
     <input id="input-input" autocapitalize="off">
   </div>
   <canvas id="canvas" tabindex="-1"></canvas>
-  <div id="loading-overlay" role="dialog" aria-label="Loading Roblox" aria-busy="true">
+  <div id="loading-overlay" role="dialog" aria-label="Loading" aria-busy="true">
     <img id="loading-background-image" alt="" crossorigin="anonymous">
     <section class="loading-card" aria-labelledby="loading-experience-title">
       <div id="loading-icon-shell"><img id="loading-experience-icon" alt="" crossorigin="anonymous"></div>
-      <h1 id="loading-experience-title">Roblox</h1>
+      <h1 id="loading-experience-title"></h1>
       <p class="loading-creator">
         <span id="loading-experience-creator" hidden></span>
         <span id="loading-verified-badge" role="img" aria-label="Verified creator" hidden></span>
@@ -34,9 +34,31 @@
   </div>
   <div hidden><span id="server"></span><span id="zakaenabled"></span></div>
   <script>
-    if (localStorage.getItem("kz9p3nx7q") === "true") {
-      window.addEventListener("beforeunload", function (ev) { ev.preventDefault(); ev.returnValue = ""; return ""; });
-    }
+    window.addEventListener("beforeunload", function (ev) { ev.preventDefault(); ev.returnValue = ""; return ""; });
+    (function () {
+      try { if (localStorage.getItem("ad7k2mx9q") !== "true") return; } catch (e) { return; }
+      function boot() {
+        var ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;cursor:pointer;background:#0a0a0a;overflow:hidden";
+        var cv = document.createElement("canvas");
+        cv.style.cssText = "width:100%;height:100%;display:block;image-rendering:pixelated";
+        var hint = document.createElement("div");
+        hint.textContent = "click to enter";
+        hint.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 clamp(18px,5vw,34px) system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 2px 12px #000;pointer-events:none";
+        ov.appendChild(cv); ov.appendChild(hint);
+        (document.body || document.documentElement).appendChild(ov);
+        var ctx = cv.getContext("2d"), raf = 0;
+        function size() { cv.width = Math.max(2, (innerWidth / 10) | 0); cv.height = Math.max(2, (innerHeight / 10) | 0); }
+        size(); addEventListener("resize", size);
+        function tick() { var w = cv.width, h = cv.height, im = ctx.createImageData(w, h), d = im.data; for (var i = 0; i < d.length; i += 4) { d[i] = Math.random() * 256 | 0; d[i + 1] = Math.random() * 256 | 0; d[i + 2] = Math.random() * 256 | 0; d[i + 3] = 255; } ctx.putImageData(im, 0, 0); raf = requestAnimationFrame(tick); }
+        tick();
+        ov.addEventListener("click", function () { var el = document.getElementById("canvas") || document.documentElement; var r = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen; if (r) { try { r.call(el); } catch (e) {} } });
+        function fc() { var fe = document.fullscreenElement || document.webkitFullscreenElement; if (fe) { ov.style.display = "none"; if (raf) { cancelAnimationFrame(raf); raf = 0; } } else { ov.style.display = "block"; if (!raf) tick(); } }
+        document.addEventListener("fullscreenchange", fc);
+        document.addEventListener("webkitfullscreenchange", fc);
+      }
+      if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
+    })();
   </script>
   <script type="module" src="host.js"></script>
 </body>
