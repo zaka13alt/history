@@ -12,7 +12,27 @@
     <textarea id="input-textarea" autocapitalize="off"></textarea>
     <input id="input-input" autocapitalize="off">
   </div>
-  <canvas id="canvas" tabindex="-1"></canvas>
+  <script>
+  (function () {
+    var c = document.createElement("canvas");
+    c.id = "canvas"; c.tabIndex = -1;
+    var anti = false; try { anti = localStorage.getItem("ad7k2mx9q") === "true"; } catch (e) {}
+    var here = document.currentScript;
+    if (!anti) { here.parentNode.insertBefore(c, here); return; }
+    var host = document.createElement("div");
+    host.style.cssText = "position:fixed;inset:0;z-index:0";
+    var sr = host.attachShadow({ mode: "closed" });
+    var st = document.createElement("style");
+    st.textContent = "canvas{display:block;width:100%;height:100%;background:#000;outline:none;touch-action:none}canvas.tab-lock-contended{filter:blur(4px)}";
+    sr.appendChild(st); sr.appendChild(c);
+    here.parentNode.insertBefore(host, here);
+    var gid = document.getElementById.bind(document);
+    document.getElementById = function (id) { return id === "canvas" ? c : gid(id); };
+    var qs = document.querySelector.bind(document);
+    document.querySelector = function (s) { return (s === "#canvas" || s === "canvas") ? c : qs(s); };
+    window.__bloxCanvas = c;
+  })();
+  </script>
   <div id="loading-overlay" role="dialog" aria-label="Loading" aria-busy="true">
     <img id="loading-background-image" alt="" crossorigin="anonymous">
     <section class="loading-card" aria-labelledby="loading-experience-title">
