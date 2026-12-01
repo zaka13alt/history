@@ -69,7 +69,7 @@ function wispUrl() {
   }
   const stored = localStorage.getItem(WISP_KEY);
   if (stored && /^wss?:\/\//i.test(stored)) return stored;
-  return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/wisp/`;
+  return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/`;
 }
 
 const WISP = wispUrl();
