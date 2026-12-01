@@ -96,6 +96,7 @@
   var ie = "tq7m2x9wz";
   var ve = "bnleahb";
   var SC = "kz9p3nx7q";
+  var AD = "ad7k2mx9q";
   var v = /* @__PURE__ */ new Map();
   var h = null;
   var ge = 0;
@@ -786,6 +787,29 @@
       scBox.appendChild(scSel);
       scSec.appendChild(scHdr);
       scSec.appendChild(scBox);
+      var gmSec = document.createElement("div");
+      gmSec.className = "cjxl3";
+      var gmHdr = document.createElement("div");
+      gmHdr.className = "lpgo5";
+      gmHdr.textContent = "Cloak";
+      var gmBox = document.createElement("div");
+      gmBox.className = "cu3hm";
+      var gmLbl = document.createElement("div");
+      gmLbl.className = "h7lt9";
+      gmLbl.innerHTML = '<div class="wbq5w">anti deledao cloak</div><div class="h8k83">covers webblox with junk noise — click to fullscreen the real thing</div>';
+      var gmSel = document.createElement("select");
+      gmSel.className = "ktqkv";
+      [{ v: "off", n: "Off" }, { v: "on", n: "On" }].forEach(function(g) {
+        var w = document.createElement("option");
+        w.value = g.v;
+        w.textContent = g.n;
+        if ((g.v === "on") === (localStorage.getItem(AD) === "true")) w.selected = true;
+        gmSel.appendChild(w);
+      });
+      gmBox.appendChild(gmLbl);
+      gmBox.appendChild(gmSel);
+      gmSec.appendChild(gmHdr);
+      gmSec.appendChild(gmBox);
       var D = document.createElement("div");
       D.className = "cjxl3";
       var Y = document.createElement("div");
@@ -815,6 +839,7 @@
         var scOn = scSel.value === "on";
         var wasScOn = localStorage.getItem(SC) === "true";
         localStorage.setItem(SC, scOn ? "true" : "false");
+        localStorage.setItem(AD, gmSel.value === "on" ? "true" : "false");
         if (adsOn !== wasAdsOn || scOn !== wasScOn) {
           location.reload();
           return;
@@ -834,6 +859,7 @@
       e.appendChild(A);
       e.appendChild(adSec);
       e.appendChild(scSec);
+      e.appendChild(gmSec);
       e.appendChild(D);
       t.settingsPage.appendChild(e);
       U.appendChild(t.settingsPage);

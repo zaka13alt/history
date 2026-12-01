@@ -25,13 +25,13 @@
 </head>
 <body>
 <div id="bar">
-  <span class="brand"><img src="/img/icos/roblox.svg" alt="">Roblox</span>
+  <span class="brand"><img src="/img/icos/roblox.svg" alt=""></span>
   <span class="addr" id="addr">loading…</span>
-  <button class="login" id="login" type="button">Log in to roblox.com</button>
+  <button class="login" id="login" type="button">Log in</button>
   <button class="player" id="player" type="button" title="Open the player / paste a game link">Player</button>
 </div>
 <div id="wrap">
-  <iframe id="f" title="Roblox"></iframe>
+  <iframe id="f" title=""></iframe>
   <div id="boot"><div class="sp"></div><div id="boot-t">Starting…</div></div>
 </div>
 
@@ -45,9 +45,7 @@
 <script>
 (function () {
   "use strict";
-  if (localStorage.getItem("kz9p3nx7q") === "true") {
-    window.addEventListener("beforeunload", function (ev) { ev.preventDefault(); ev.returnValue = ""; return ""; });
-  }
+  window.addEventListener("beforeunload", function (ev) { ev.preventDefault(); ev.returnValue = ""; return ""; });
   var WISP = "wss://" + location.host + "/api/";
   var BLOX_WISP = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/";
   var iframe = document.getElementById("f");
@@ -122,8 +120,33 @@
 
   document.getElementById("login").addEventListener("click", function () { go("https://www.roblox.com/login"); });
   document.getElementById("player").addEventListener("click", function () { window.open("/blox/", "_blank"); });
-  // Auto-open roblox.com so the user can sign in and pick a game.
   go("https://www.roblox.com/");
+})();
+</script>
+<script>
+(function () {
+  try { if (localStorage.getItem("ad7k2mx9q") !== "true") return; } catch (e) { return; }
+  function boot() {
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;cursor:pointer;background:#0a0a0a;overflow:hidden";
+    var cv = document.createElement("canvas");
+    cv.style.cssText = "width:100%;height:100%;display:block;image-rendering:pixelated";
+    var hint = document.createElement("div");
+    hint.textContent = "click to enter";
+    hint.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 clamp(18px,5vw,34px) system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 2px 12px #000;pointer-events:none";
+    ov.appendChild(cv); ov.appendChild(hint);
+    (document.body || document.documentElement).appendChild(ov);
+    var ctx = cv.getContext("2d"), raf = 0;
+    function size() { cv.width = Math.max(2, (innerWidth / 10) | 0); cv.height = Math.max(2, (innerHeight / 10) | 0); }
+    size(); addEventListener("resize", size);
+    function tick() { var w = cv.width, h = cv.height, im = ctx.createImageData(w, h), d = im.data; for (var i = 0; i < d.length; i += 4) { d[i] = Math.random() * 256 | 0; d[i + 1] = Math.random() * 256 | 0; d[i + 2] = Math.random() * 256 | 0; d[i + 3] = 255; } ctx.putImageData(im, 0, 0); raf = requestAnimationFrame(tick); }
+    tick();
+    ov.addEventListener("click", function () { var el = document.getElementById("f") || document.documentElement; var r = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen; if (r) { try { r.call(el); } catch (e) {} } });
+    function fc() { var fe = document.fullscreenElement || document.webkitFullscreenElement; if (fe) { ov.style.display = "none"; if (raf) { cancelAnimationFrame(raf); raf = 0; } } else { ov.style.display = "block"; if (!raf) tick(); } }
+    document.addEventListener("fullscreenchange", fc);
+    document.addEventListener("webkitfullscreenchange", fc);
+  }
+  if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
 })();
 </script>
 </body>
