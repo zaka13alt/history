@@ -171,6 +171,26 @@
     } catch (e) {
     }
   })();
+  if (localStorage.getItem(AD) === "true") {
+    try {
+      var _gid = document.getElementById.bind(document);
+      var _qs = document.querySelector.bind(document);
+      var _qsa = document.querySelectorAll.bind(document);
+      var _host = document.createElement("div");
+      _host.style.cssText = "position:fixed;inset:0";
+      var _sr = _host.attachShadow({ mode: "closed" });
+      var _cs = document.createElement("link"); _cs.rel = "stylesheet"; _cs.href = "/css/styles.css?v=12"; _sr.appendChild(_cs);
+      var _fa = document.createElement("link"); _fa.rel = "stylesheet"; _fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"; _sr.appendChild(_fa);
+      var _hs = _qs("style"); if (_hs) { var _st = document.createElement("style"); _st.textContent = _hs.textContent; _sr.appendChild(_st); }
+      var _kids = []; for (var _i = 0; _i < document.body.children.length; _i++) _kids.push(document.body.children[_i]);
+      _kids.forEach(function (n) { if (n.tagName !== "SCRIPT") _sr.appendChild(n); });
+      document.body.appendChild(_host);
+      document.getElementById = function (id) { var e = _sr.getElementById ? _sr.getElementById(id) : _sr.querySelector("#" + id); return e || _gid(id); };
+      document.querySelector = function (s) { var e = null; try { e = _sr.querySelector(s); } catch (x) {} return e || _qs(s); };
+      document.querySelectorAll = function (s) { try { var e = _sr.querySelectorAll(s); if (e && e.length) return e; } catch (x) {} return _qsa(s); };
+      window.__zsr = _sr;
+    } catch (e) { console.error("zsr", e); }
+  }
   var pe = document.getElementById("o6k9n");
   var U = document.getElementById("uzt0y");
   var d = document.getElementById("z5blg");
@@ -940,7 +960,7 @@
         fetch("/s/" + encodeURIComponent(o), { signal: u.signal }).then(function(c) {
           return c.ok ? c.json() : null;
         }).then(function(c) {
-          if (u !== r || d.value !== i || document.activeElement !== d) return;
+          if (u !== r || d.value !== i || (window.__zsr ? window.__zsr.activeElement : document.activeElement) !== d) return;
           f(Array.isArray(c) && Array.isArray(c[1]) ? c[1].filter(function(y) {
             return typeof y === "string";
           }) : []);
