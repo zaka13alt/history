@@ -95,6 +95,7 @@
   var ae = "sfjlx5jda";
   var ie = "tq7m2x9wz";
   var ve = "bnleahb";
+  var SC = "kz9p3nx7q";
   var v = /* @__PURE__ */ new Map();
   var h = null;
   var ge = 0;
@@ -102,6 +103,13 @@
   var x = localStorage.getItem(ae) || te;
   var B = localStorage.getItem(ie) || ve;
   if (x.indexOf("{q}") < 0) x = te;
+  if (localStorage.getItem(SC) === "true") {
+    window.addEventListener("beforeunload", function(ev) {
+      ev.preventDefault();
+      ev.returnValue = "";
+      return "";
+    });
+  }
   function P(t) {
     var e = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", n = "ULEOCQVRNSPBTIDKFHJMAGZYXWuleocqvrnspbtidkfhjmagzyxw";
     return String(t == null ? "" : t).replace(/[A-Za-z]/g, function(i) {
@@ -755,6 +763,29 @@
       adBox.appendChild(adSel);
       adSec.appendChild(adHdr);
       adSec.appendChild(adBox);
+      var scSec = document.createElement("div");
+      scSec.className = "cjxl3";
+      var scHdr = document.createElement("div");
+      scHdr.className = "lpgo5";
+      scHdr.textContent = "Page";
+      var scBox = document.createElement("div");
+      scBox.className = "cu3hm";
+      var scLbl = document.createElement("div");
+      scLbl.className = "h7lt9";
+      scLbl.innerHTML = '<div class="wbq5w">stop close</div><div class="h8k83">asks “leave site?” on exit — hit cancel to stay (beats forced redirects)</div>';
+      var scSel = document.createElement("select");
+      scSel.className = "ktqkv";
+      [{ v: "off", n: "Off" }, { v: "on", n: "On" }].forEach(function(g) {
+        var w = document.createElement("option");
+        w.value = g.v;
+        w.textContent = g.n;
+        if ((g.v === "on") === (localStorage.getItem(SC) === "true")) w.selected = true;
+        scSel.appendChild(w);
+      });
+      scBox.appendChild(scLbl);
+      scBox.appendChild(scSel);
+      scSec.appendChild(scHdr);
+      scSec.appendChild(scBox);
       var D = document.createElement("div");
       D.className = "cjxl3";
       var Y = document.createElement("div");
@@ -781,7 +812,10 @@
         var adsOn = adSel.value === "on";
         var wasAdsOn = localStorage.getItem("ads") === "true";
         localStorage.setItem("ads", adsOn ? "true" : "false");
-        if (adsOn !== wasAdsOn) {
+        var scOn = scSel.value === "on";
+        var wasScOn = localStorage.getItem(SC) === "true";
+        localStorage.setItem(SC, scOn ? "true" : "false");
+        if (adsOn !== wasAdsOn || scOn !== wasScOn) {
           location.reload();
           return;
         }
@@ -799,6 +833,7 @@
       e.appendChild(o);
       e.appendChild(A);
       e.appendChild(adSec);
+      e.appendChild(scSec);
       e.appendChild(D);
       t.settingsPage.appendChild(e);
       U.appendChild(t.settingsPage);
