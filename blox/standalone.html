@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roblox</title>
 <link rel="icon" href="/img/icos/roblox.svg">
 <style>
   :root{--bar:#000;--ink:#e6edf7;}
@@ -46,6 +45,9 @@
 <script>
 (function () {
   "use strict";
+  if (localStorage.getItem("kz9p3nx7q") === "true") {
+    window.addEventListener("beforeunload", function (ev) { ev.preventDefault(); ev.returnValue = ""; return ""; });
+  }
   var WISP = "wss://" + location.host + "/api/";
   var BLOX_WISP = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/";
   var iframe = document.getElementById("f");

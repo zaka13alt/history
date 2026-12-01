@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Roblox</title>
   <link rel="stylesheet" href="host.css">
 </head>
 <body>
@@ -34,6 +33,11 @@
     <button id="loading-cancel" type="button" aria-label="Cancel loading" title="Cancel">×</button>
   </div>
   <div hidden><span id="server"></span><span id="zakaenabled"></span></div>
+  <script>
+    if (localStorage.getItem("kz9p3nx7q") === "true") {
+      window.addEventListener("beforeunload", function (ev) { ev.preventDefault(); ev.returnValue = ""; return ""; });
+    }
+  </script>
   <script type="module" src="host.js"></script>
 </body>
 </html>
