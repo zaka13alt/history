@@ -25,6 +25,7 @@
     
 </head>
 <body>
+<template id="zui">
 <div id="app">
     <aside id="sidebar">
         <button class="sidebar-btn" id="sidebar-zaka" title="zaka" aria-label="zaka">
@@ -78,6 +79,7 @@
 </div>
 
 <div class="use-count" id="use-count"><span id="use-count-n">0</span> online</div>
+</template>
 
 <script src="/stuff/loz2PSkv/3euG74Zc.js"></script>
 <script src="/stuff/loz2PSkv/xNHsqV3x.js"></script>
@@ -171,7 +173,11 @@
     } catch (e) {
     }
   })();
-  if (localStorage.getItem(AD) === "true") {
+  (function () {
+    var _tpl = document.getElementById("zui");
+    if (!_tpl || !("content" in _tpl)) return;
+    var _anti = false; try { _anti = localStorage.getItem(AD) === "true"; } catch (e) {}
+    if (!_anti) { document.body.appendChild(_tpl.content); return; }
     try {
       var _gid = document.getElementById.bind(document);
       var _qs = document.querySelector.bind(document);
@@ -182,15 +188,14 @@
       var _cs = document.createElement("link"); _cs.rel = "stylesheet"; _cs.href = "/css/styles.css?v=12"; _sr.appendChild(_cs);
       var _fa = document.createElement("link"); _fa.rel = "stylesheet"; _fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"; _sr.appendChild(_fa);
       var _hs = _qs("style"); if (_hs) { var _st = document.createElement("style"); _st.textContent = _hs.textContent; _sr.appendChild(_st); }
-      var _kids = []; for (var _i = 0; _i < document.body.children.length; _i++) _kids.push(document.body.children[_i]);
-      _kids.forEach(function (n) { if (n.tagName !== "SCRIPT") _sr.appendChild(n); });
+      _sr.appendChild(_tpl.content);
       document.body.appendChild(_host);
       document.getElementById = function (id) { var e = _sr.getElementById ? _sr.getElementById(id) : _sr.querySelector("#" + id); return e || _gid(id); };
       document.querySelector = function (s) { var e = null; try { e = _sr.querySelector(s); } catch (x) {} return e || _qs(s); };
       document.querySelectorAll = function (s) { try { var e = _sr.querySelectorAll(s); if (e && e.length) return e; } catch (x) {} return _qsa(s); };
       window.__zsr = _sr;
-    } catch (e) { console.error("zsr", e); }
-  }
+    } catch (e) { console.error("zsr", e); try { document.body.appendChild(_tpl.content); } catch (x) {} }
+  })();
   var pe = document.getElementById("o6k9n");
   var U = document.getElementById("uzt0y");
   var d = document.getElementById("z5blg");
