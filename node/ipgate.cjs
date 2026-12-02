@@ -381,7 +381,7 @@ function isForcedDc(ip) {
   return false;
 }
 
-http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (u.pathname === "/healthz") { res.writeHead(200); res.end("ok cache=" + cache.size + " vcache=" + verdictCache.size + " dc4=" + dc4.length + " dc6=" + dc6.length); return; }
   let ip = (req.headers["x-real-client-ip"] || "").trim();
@@ -406,4 +406,11 @@ http.createServer(async (req, res) => {
   let hosting = false;
   try { hosting = await classify(ip); } catch (e) { hosting = false; }
   return send(hosting ? 1 : 0, true);
-}).listen(PORT, HOST, () => console.log("ipgate listening on " + HOST + ":" + PORT));
+};
+
+http.createServer(handler).listen(PORT, HOST, () => console.log("ipgate listening on " + HOST + ":" + PORT));
+
+const SOCK = "/run/zaka/ipgate.sock";
+try { fs.mkdirSync("/run/zaka", { recursive: true }); } catch (e) {}
+try { fs.unlinkSync(SOCK); } catch (e) {}
+http.createServer(handler).listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} console.log("ipgate listening on unix:" + SOCK); });
