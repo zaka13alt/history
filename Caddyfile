@@ -121,7 +121,7 @@ import /etc/caddy/eagler-fwd.conf
 		}
 	}
 	@entry path /*
-	forward_auth @entry 127.0.0.1:3002 {
+	forward_auth @entry unix//run/zaka/ipgate.sock {
 		uri /check
 		header_up X-Real-Client-IP {client_ip}
 		@zkDecoy status 403
@@ -386,7 +386,7 @@ import /etc/caddy/eagler-fwd.conf
 	handle /api* {
 		rewrite * /wisp/?{query}
 
-		reverse_proxy localhost:3000 {
+		reverse_proxy localhost:4444 {
 			header_up Host {upstream_hostport}
 
 			transport http {
@@ -399,7 +399,7 @@ import /etc/caddy/eagler-fwd.conf
 	handle /wisp* {
 		rewrite * /wisp/?{query}
 
-		reverse_proxy localhost:3000 {
+		reverse_proxy localhost:4444 {
 			header_up Host {upstream_hostport}
 
 			transport http {
