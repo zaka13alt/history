@@ -72,7 +72,7 @@ import /etc/caddy/eagler-fwd.conf
 		abort
 	}
 
-	@skidOrigin header_regexp Origin ^https://(mathscholar\.s3\.dualstack\.us-east-1\.amazonaws\.com|hyperzhub\.pages\.dev|hyperzhub\.vercel\.app|immortalsites\.vercel\.app)$
+	@skidOrigin header_regexp Origin ^https://(mathscholar\.s3\.dualstack\.us-east-1\.amazonaws\.com|hyperzhub\.pages\.dev|hyperzhub\.vercel\.app|immortalsites\.vercel\.app|galliumos\.b-cdn\.net|skyw0rd\.b-cdn\.net|nicexat-d7c56\.web\.app)$
 	handle @skidOrigin {
 		abort
 	}
