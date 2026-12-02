@@ -399,13 +399,24 @@ async function boot() {
       if (opts && opts.name === "em-pthread" && workerMode && typeof url === "string") {
         try {
           const boot =
-            'try{self.BLOX_WISP=' + JSON.stringify(WISP) + ';' +
-            'importScripts(' + JSON.stringify(origin + '/blox/blox-wt-worker.js') + ');' +
+            'self.BLOX_WISP=' + JSON.stringify(WISP) + ';self.BLOX_ORIGIN=' + JSON.stringify(origin) + ';' +
+            'try{importScripts(' + JSON.stringify(origin + '/blox/blox-wt-worker.js') + ');' +
             'self.__bloxInstallWT(' + JSON.stringify(WISP) + ',' + JSON.stringify(origin + '/blox/blox_wt_bg.wasm') + ');' +
-            '}catch(e){console.error("[blox] worker shim failed; native WT in this worker:",e);}' +
+            '}catch(e){console.error("[blox] worker WT shim failed; native WT in this worker:",e);}' +
+            'try{importScripts(' + JSON.stringify(origin + '/blox/blox-worker-fetch.js') + ');}catch(e){console.error("[blox] worker fetch shim failed; native fetch in this worker:",e);}' +
             'importScripts(' + JSON.stringify(url) + ');';
           const bootUrl = URL.createObjectURL(new Blob([boot], { type: "text/javascript" }));
-          return new NativeWorker(bootUrl, opts);
+          const w = new NativeWorker(bootUrl, opts);
+          w.addEventListener("message", (ev) => {
+            const d = ev.data;
+            if (!d || d.__bloxReq == null) return;
+            const id = d.__bloxReq;
+            upstream({ url: d.url, method: d.method, headers: d.headers || [], body: d.body }).then((res) => {
+              const buf = res.body instanceof ArrayBuffer ? res.body : (res.body && res.body.buffer ? res.body.buffer : new ArrayBuffer(0));
+              w.postMessage({ __bloxRes: id, ok: true, status: res.status, statusText: res.statusText, headers: res.headers, body: buf }, buf && buf.byteLength ? [buf] : []);
+            }).catch((e) => { w.postMessage({ __bloxRes: id, ok: false, error: String((e && e.message) || e) }); });
+          });
+          return w;
         } catch (e) { console.error("[blox] worker injection failed; using native worker:", e); }
       }
       return new NativeWorker(url, opts);
