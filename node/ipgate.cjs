@@ -88,6 +88,9 @@ async function queryProvider(pv, ip) {
 }
 
 const pending = new Map();
+const verdictCache = new Map();
+const VERDICT_TTL = 120000;
+const VERDICT_MAX = 100000;
 async function classify(ip) {
   const c = cache.get(ip);
   if (c && c.exp > Date.now()) return c.hosting;
@@ -380,26 +383,27 @@ function isForcedDc(ip) {
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
-  if (u.pathname === "/healthz") { res.writeHead(200); res.end("ok cache=" + cache.size + " dc4=" + dc4.length + " dc6=" + dc6.length); return; }
+  if (u.pathname === "/healthz") { res.writeHead(200); res.end("ok cache=" + cache.size + " vcache=" + verdictCache.size + " dc4=" + dc4.length + " dc6=" + dc6.length); return; }
   let ip = (req.headers["x-real-client-ip"] || "").trim();
   if (!ip) ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim();
   if (!ip) ip = (u.searchParams.get("ip") || "").trim();
   const isPc = u.pathname === "/pc" || u.pathname.startsWith("/pc/");
-  if (isLocal(ip) || isWhitelisted(ip)) {
-    if (isPc) { res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }); res.end('{"h":0}'); return; }
-    res.writeHead(204); res.end(); return;
+  const send = (h, store) => {
+    if (store && ip) {
+      if (verdictCache.size >= VERDICT_MAX) verdictCache.clear();
+      verdictCache.set(ip, { h: h, exp: Date.now() + VERDICT_TTL });
+    }
+    if (isPc) { res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }); res.end(h ? '{"h":1}' : '{"h":0}'); return; }
+    if (h) { res.writeHead(403, { "X-Zk-Decoy": "1" }); res.end(); return; }
+    res.writeHead(204); res.end();
+  };
+  if (ip) {
+    const v = verdictCache.get(ip);
+    if (v && v.exp > Date.now()) return send(v.h, false);
   }
-  if (isForcedDc(ip)) {
-    if (isPc) { res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }); res.end('{"h":1}'); return; }
-    res.writeHead(403, { "X-Zk-Decoy": "1" }); res.end(); return;
-  }
+  if (isLocal(ip) || isWhitelisted(ip)) return send(0, true);
+  if (isForcedDc(ip)) return send(1, true);
   let hosting = false;
   try { hosting = await classify(ip); } catch (e) { hosting = false; }
-  if (isPc) {
-    res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
-    res.end(JSON.stringify({ h: hosting ? 1 : 0 }));
-    return;
-  }
-  if (hosting) { res.writeHead(403, { "X-Zk-Decoy": "1" }); res.end(); }
-  else { res.writeHead(204); res.end(); }
+  return send(hosting ? 1 : 0, true);
 }).listen(PORT, HOST, () => console.log("ipgate listening on " + HOST + ":" + PORT));
