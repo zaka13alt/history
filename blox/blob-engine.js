@@ -175,6 +175,13 @@ const NativeFetch = self.fetch.bind(self);
 function isCross(url) { try { return /^https?:/.test(url) && new URL(url, ORIGIN).origin !== ORIGIN; } catch (e) { return false; } }
 async function proxyFetch(url, init) {
   if (FLAGS_URL.test(url)) {
+    try {
+      const live = await upstream({ url, method: "GET", headers: [], body: null });
+      if (live.status === 200 && live.body && live.body.byteLength > 4096) {
+        const text = new TextDecoder().decode(live.body);
+        if (text.includes('"applicationSettings"')) return new Response(text, { status: 200, headers: { "content-type": "application/json" } });
+      }
+    } catch (e) {}
     const r = await NativeFetch(new URL("engine/PinnedFlags.json", ROOT).href);
     return new Response(await r.text(), { status: 200, headers: { "content-type": "application/json" } });
   }
