@@ -173,17 +173,25 @@ async function upstream({ url, method, headers, body }) {
 
 const NativeFetch = self.fetch.bind(self);
 function isCross(url) { try { return /^https?:/.test(url) && new URL(url, ORIGIN).origin !== ORIGIN; } catch (e) { return false; } }
+function forceWebGL(text) {
+  try {
+    const d = JSON.parse(text); const s = d.applicationSettings || d;
+    s.FFlagWasmPreferWebGPU = "False";
+    return JSON.stringify(d);
+  } catch (e) { return text; }
+}
 async function proxyFetch(url, init) {
   if (FLAGS_URL.test(url)) {
+    let text = null;
     try {
       const live = await upstream({ url, method: "GET", headers: [], body: null });
       if (live.status === 200 && live.body && live.body.byteLength > 4096) {
-        const text = new TextDecoder().decode(live.body);
-        if (text.includes('"applicationSettings"')) return new Response(text, { status: 200, headers: { "content-type": "application/json" } });
+        const t = new TextDecoder().decode(live.body);
+        if (t.includes('"applicationSettings"')) text = t;
       }
     } catch (e) {}
-    const r = await NativeFetch(new URL("engine/PinnedFlags.json", ROOT).href);
-    return new Response(await r.text(), { status: 200, headers: { "content-type": "application/json" } });
+    if (text == null) { const r = await NativeFetch(new URL("engine/PinnedFlags.json", ROOT).href); text = await r.text(); }
+    return new Response(forceWebGL(text), { status: 200, headers: { "content-type": "application/json" } });
   }
   init = init || {};
   const method = (init.method || "GET").toUpperCase();
@@ -436,6 +444,7 @@ async function boot() {
     try { asyncifyOk = (await fetch(`${ENGINE_BASE}/WasmPlayer.js`, { method: "HEAD" })).ok; } catch (_) {}
     if (!asyncifyOk) { say("This browser can't run Roblox games — it has no WebAssembly JSPI support. Open this on a desktop Chrome or Edge browser."); return; }
   }
+  self.__bloxSearch = CTX.search || "";
   self.__wasmLoaderContext = { engineBase: ENGINE_BASE, channel: null, server: "prod" };
   await loadScript(`${ENGINE_BASE}/WasmPlayer.js`);
 }
