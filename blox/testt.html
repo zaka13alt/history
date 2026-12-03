@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session token</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; background: #0b0d12; color: #e7ecf3; display: flex; justify-content: center; padding: 28px 16px 60px; }
+  main { width: 100%; max-width: 680px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 22px; color: #96a0b0; }
+  ol { padding-left: 20px; margin: 0 0 22px; color: #c3cbd7; }
+  ol li { margin: 6px 0; }
+  ol code { background: #1a1f29; padding: 1px 6px; border-radius: 5px; color: #9fd0ff; }
+  .card { background: #11151d; border: 1px solid #222a37; border-radius: 12px; padding: 18px; }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #c0462f; flex: 0 0 auto; }
+  .dot.ok { background: #28a060; }
+  .dot.wait { background: #c9972b; }
+  #state { font-weight: 600; }
+  textarea { width: 100%; height: 118px; resize: vertical; background: #0b0e14; color: #d9e2ee; border: 1px solid #263040; border-radius: 9px; padding: 11px; font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; word-break: break-all; }
+  textarea[disabled] { opacity: .55; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  button, a.btn { appearance: none; border: 0; border-radius: 9px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.primary { background: #2f6bff; color: #fff; }
+  button.primary:disabled { background: #2a3444; color: #6d7788; cursor: default; }
+  a.btn { background: #1a2130; color: #cdd6e4; border: 1px solid #2a3444; }
+  .hint { margin-top: 14px; color: #7f8a99; font-size: 13px; }
+  .hint code { color: #9fd0ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grab your Roblox session token</h1>
+  <p class="sub">Reads the <code>.ROBLOSECURITY</code> your proxy saved after you sign into Roblox — so you can copy it into webblox.</p>
+  <ol>
+    <li>Open roblox.com <strong>through this site's proxy</strong> (the normal launcher), on <strong>this same domain</strong>.</li>
+    <li>Sign in. Tip: choose <em>“Email me a one-time code”</em> to skip the “press and hold” check.</li>
+    <li>Come back here — your token shows up below automatically. Hit <strong>Copy</strong>.</li>
+  </ol>
+  <div class="card">
+    <div class="row"><span class="dot wait" id="dot"></span><span id="state">Looking for a signed-in Roblox session…</span></div>
+    <textarea id="out" readonly disabled placeholder="Your .ROBLOSECURITY appears here once you've signed into Roblox through the proxy."></textarea>
+    <div class="actions">
+      <button class="primary" id="copy" disabled>Copy</button>
+      <button class="primary" id="recheck" style="background:#1a2130;color:#cdd6e4;border:1px solid #2a3444">Check again</button>
+      <a class="btn" href="/" id="open">Open the proxy</a>
+    </div>
+    <p class="hint">Stays in your browser. Nothing is sent anywhere — this page only reads your own local storage. Keep a <code>.ROBLOSECURITY</code> private; it's a full login.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var SESSION = ".ROBLOSECURITY";
+  var out = document.getElementById("out");
+  var state = document.getElementById("state");
+  var dot = document.getElementById("dot");
+  var copy = document.getElementById("copy");
+  var recheck = document.getElementById("recheck");
+  var current = "";
+
+  function sessionFromDump(dump) {
+    if (typeof dump !== "string") return null;
+    var cookies; try { cookies = JSON.parse(dump); } catch (e) { return null; }
+    var list = cookies && typeof cookies === "object" ? Object.keys(cookies).map(function (k) { return cookies[k]; }) : [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || c.name !== SESSION || typeof c.value !== "string" || !c.value) continue;
+      if (/^\.?(?:[^.]+\.)*roblox\.com$/i.test(String(c.domain))) return c.value;
+    }
+    return null;
+  }
+
+  function readController() {
+    return new Promise(function (resolve) {
+      var open;
+      try { open = indexedDB.open("__K5qkWTpA_controller"); } catch (e) { return resolve(null); }
+      open.onupgradeneeded = function () { try { open.transaction.abort(); } catch (e) {} };
+      open.onerror = function () { resolve(null); };
+      open.onsuccess = function () {
+        var db = open.result;
+        try {
+          if (!db.objectStoreNames.contains("state")) { db.close(); return resolve(null); }
+          var req = db.transaction("state", "readonly").objectStore("state").get("cookies");
+          req.onsuccess = function () { resolve(sessionFromDump(req.result && req.result.cookies)); db.close(); };
+          req.onerror = function () { resolve(null); db.close(); };
+        } catch (e) { try { db.close(); } catch (_) {} resolve(null); }
+      };
+    });
+  }
+
+  function readJar() {
+    try {
+      var jar = JSON.parse(localStorage.getItem("blox.cookies") || "[]");
+      for (var i = 0; i < jar.length; i++) {
+        var c = jar[i];
+        if (c && c.name === SESSION && c.value) return c.value;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function show(value) {
+    if (value && value === current) return;
+    if (value) {
+      current = value;
+      out.value = value; out.disabled = false;
+      copy.disabled = false;
+      dot.className = "dot ok";
+      state.textContent = "Found your Roblox session — copy it below.";
+    } else if (!current) {
+      dot.className = "dot wait";
+      state.textContent = "No signed-in Roblox session found yet. Sign into roblox.com through the proxy, then it shows here.";
+    }
+  }
+
+  function check() {
+    readController().then(function (v) { return v || readJar(); }).then(show);
+  }
+
+  copy.addEventListener("click", function () {
+    if (!current) return;
+    out.focus(); out.select();
+    var done = function () { copy.textContent = "Copied ✓"; setTimeout(function () { copy.textContent = "Copy"; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(current).then(done, function () { try { document.execCommand("copy"); done(); } catch (e) {} });
+    else { try { document.execCommand("copy"); done(); } catch (e) {} }
+  });
+  recheck.addEventListener("click", check);
+
+  check();
+  setInterval(check, 2000);
+})();
+</script>
+</body>
+</html>
