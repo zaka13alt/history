@@ -42,10 +42,10 @@ const WISP = wispUrl();
 const REQUEST_TIMEOUT_MS = 30_000;
 
 const transport = (async () => {
-  const { default: EpoxyTransport } = await import(new URL("e.mjs", ROOT).href);
-  const epoxy = new EpoxyTransport({ wisp: WISP });
-  await epoxy.init();
-  return epoxy;
+  await loadScript(new URL("libby.js", ROOT).href);
+  const client = new self.libbyTransport.libbyClient({ ww: WISP });
+  await client.init();
+  return client;
 })();
 
 function readJar() {
