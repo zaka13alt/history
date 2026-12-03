@@ -262,7 +262,7 @@ async function upstream({ url, method, headers, body }) {
   const epoxy = await transport;
   let timer;
   const response = await Promise.race([
-    epoxy.request(target, method, body && body.byteLength ? body : null, [...out], undefined),
+    epoxy.request(target, method, (method !== "GET" && method !== "HEAD") && body && body.byteLength ? (body instanceof Uint8Array ? body : new Uint8Array(body.buffer || body, body.byteOffset || 0, body.byteLength)) : null, [...out], undefined),
     new Promise((_, reject) => {
       timer = setTimeout(
         () => reject(new Error(`no answer from ${target.hostname} through the Wisp server ${WISP} in ${REQUEST_TIMEOUT_MS / 1000}s`)),
