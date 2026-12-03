@@ -99,6 +99,8 @@
   var ve = "bnleahb";
   var SC = "kz9p3nx7q";
   var AD = "ad7k2mx9q";
+  var PK = "pk8w3nx2q";
+  var PU = "pu5v9mz1x";
   var v = /* @__PURE__ */ new Map();
   var h = null;
   var ge = 0;
@@ -113,6 +115,21 @@
       return "";
     });
   }
+  document.addEventListener("keydown", function(ev) {
+    var pk = localStorage.getItem(PK);
+    if (!pk || ev.key !== pk) return;
+    var pu = localStorage.getItem(PU);
+    if (!pu) return;
+    var t = ev.target;
+    var editable = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+    if (editable && pk.length === 1) return;
+    ev.preventDefault();
+    try {
+      window.top.location.href = pu;
+    } catch (e) {
+      window.location.href = pu;
+    }
+  }, true);
   function P(t) {
     var e = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", n = "ULEOCQVRNSPBTIDKFHJMAGZYXWuleocqvrnspbtidkfhjmagzyxw";
     return String(t == null ? "" : t).replace(/[A-Za-z]/g, function(i) {
@@ -835,6 +852,47 @@
       gmBox.appendChild(gmSel);
       gmSec.appendChild(gmHdr);
       gmSec.appendChild(gmBox);
+      var pkSec = document.createElement("div");
+      pkSec.className = "cjxl3";
+      var pkHdr = document.createElement("div");
+      pkHdr.className = "lpgo5";
+      pkHdr.textContent = "Panic";
+      var pkPend = localStorage.getItem(PK) || "";
+      var pkBox = document.createElement("div");
+      pkBox.className = "cu3hm";
+      var pkLbl = document.createElement("div");
+      pkLbl.className = "h7lt9";
+      pkLbl.innerHTML = '<div class="wbq5w">panic key</div><div class="h8k83">click the box, press a key — hit it anywhere to send the whole tab to the url below</div>';
+      var pkIn = document.createElement("input");
+      pkIn.className = "g8sm0";
+      pkIn.type = "text";
+      pkIn.readOnly = true;
+      pkIn.value = pkPend;
+      pkIn.placeholder = "press a key";
+      pkIn.onkeydown = function(ev) {
+        ev.preventDefault();
+        if (ev.key === "Tab") return;
+        pkPend = ev.key;
+        pkIn.value = ev.key;
+        return false;
+      };
+      pkBox.appendChild(pkLbl);
+      pkBox.appendChild(pkIn);
+      var puBox = document.createElement("div");
+      puBox.className = "cu3hm";
+      var puLbl = document.createElement("div");
+      puLbl.className = "h7lt9";
+      puLbl.innerHTML = '<div class="wbq5w">panic url</div><div class="h8k83">where the key sends you — leave blank to disable</div>';
+      var puIn = document.createElement("input");
+      puIn.className = "g8sm0";
+      puIn.type = "text";
+      puIn.value = localStorage.getItem(PU) || "";
+      puIn.placeholder = "https://google.com";
+      puBox.appendChild(puLbl);
+      puBox.appendChild(puIn);
+      pkSec.appendChild(pkHdr);
+      pkSec.appendChild(pkBox);
+      pkSec.appendChild(puBox);
       var D = document.createElement("div");
       D.className = "cjxl3";
       var Y = document.createElement("div");
@@ -865,6 +923,9 @@
         var wasScOn = localStorage.getItem(SC) === "true";
         localStorage.setItem(SC, scOn ? "true" : "false");
         localStorage.setItem(AD, gmSel.value === "on" ? "true" : "false");
+        if (pkPend) localStorage.setItem(PK, pkPend); else localStorage.removeItem(PK);
+        var puv = puIn.value.trim();
+        if (puv) localStorage.setItem(PU, puv); else localStorage.removeItem(PU);
         if (adsOn !== wasAdsOn || scOn !== wasScOn) {
           location.reload();
           return;
@@ -885,6 +946,7 @@
       e.appendChild(adSec);
       e.appendChild(scSec);
       e.appendChild(gmSec);
+      e.appendChild(pkSec);
       e.appendChild(D);
       t.settingsPage.appendChild(e);
       U.appendChild(t.settingsPage);
