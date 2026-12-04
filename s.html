@@ -23,6 +23,44 @@
     </style>
     
     
+    <style id="zk-anim">
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes zkTabIn { from { opacity:0; transform: translateY(-7px) scale(.85); } to { opacity:1; transform:none; } }
+      @keyframes zkTabPop { 0% { transform:scale(1); } 45% { transform:scale(1.06); } 100% { transform:scale(1); } }
+      @keyframes zkRing { 0% { opacity:.55; transform:scale(.5); } 100% { opacity:0; transform:scale(1.75); } }
+      @keyframes zkPageIn { from { opacity:0; transform: translateY(12px) scale(.992); } to { opacity:1; transform:none; } }
+      @keyframes zkPop { 0% { transform:scale(.55); opacity:0; } 65% { transform:scale(1.07); opacity:1; } 100% { transform:scale(1); } }
+
+      .m0jap { animation: zkTabIn .24s cubic-bezier(.2,.85,.3,1) both; transition: background .16s ease, color .16s ease, transform .13s cubic-bezier(.2,.85,.3,1); transform-origin:left center; will-change: transform; }
+      .m0jap:hover { transform: translateY(-1px); }
+      .m0jap:active { transform: scale(.97); }
+      .m0jap.a0tu7 { animation: zkTabPop .22s ease; }
+      .q1jap { transition: transform .16s ease, background .16s ease, opacity .16s ease; }
+      .q1jap:hover { transform: rotate(90deg); }
+      .q1jap:active { transform: rotate(90deg) scale(.78); }
+
+      .sidebar-btn { position:relative; transition: transform .15s cubic-bezier(.2,.85,.3,1), background .16s ease, box-shadow .16s ease; }
+      .sidebar-btn:hover { transform: translateY(-2px) scale(1.09); }
+      .sidebar-btn:active { transform: scale(.85); }
+      .sidebar-btn::after { content:""; position:absolute; inset:-3px; border-radius:14px; border:2px solid rgba(255,255,255,.55); opacity:0; transform:scale(.5); pointer-events:none; }
+      .sidebar-btn:active::after { animation: zkRing .45s ease-out; }
+
+      .scb0z, #c85v1, .o259z, #m7rrm { transition: transform .14s cubic-bezier(.2,.85,.3,1), background .16s ease, color .16s ease; }
+      .scb0z:hover, .o259z:hover, #c85v1:hover { transform: scale(1.14); }
+      .scb0z:active, .o259z:active { transform: scale(.84); }
+      #c85v1:active { transform: rotate(90deg) scale(.9); }
+
+      .wo515.p2tra, .zzbzi { animation: zkPageIn .26s cubic-bezier(.2,.85,.3,1) both; }
+      .akf3h { animation: zkPageIn .26s cubic-bezier(.2,.85,.3,1) both; }
+      .zql1q { animation: zkPop .3s cubic-bezier(.2,.85,.3,1) both; }
+      .zql1q:nth-child(2){animation-delay:.03s} .zql1q:nth-child(3){animation-delay:.06s}
+      .zql1q:nth-child(4){animation-delay:.09s} .zql1q:nth-child(5){animation-delay:.12s}
+      .zql1q:nth-child(6){animation-delay:.15s} .zql1q:nth-child(7){animation-delay:.18s}
+      .zql1q:nth-child(8){animation-delay:.21s} .zql1q:nth-child(n+9){animation-delay:.24s}
+      .hare7 { transition: background .14s ease, transform .12s ease; }
+      .hare7:hover { transform: translateX(3px); }
+    }
+    </style>
 </head>
 <body>
 <template id="zui">
