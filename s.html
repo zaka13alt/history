@@ -61,6 +61,117 @@
       .hare7:hover { transform: translateX(3px); }
     }
     </style>
+    <style id="zk-theme">
+      html, body { background: var(--zk-bg, #000) !important; }
+      #uzt0y, .wo515 { background: var(--zk-bg, #000) !important; }
+      .zzbzi { background: var(--zk-grad, radial-gradient(1100px 760px at 50% 18%, #151515, #000 62%)) !important; }
+      .m0jap.a0tu7 { border-color: var(--zk-accent-line, rgba(255,255,255,.14)) !important; color: var(--zk-accent, #ededed) !important; box-shadow: inset 0 -2px 0 var(--zk-accent-line, rgba(255,255,255,.14)); }
+      .sidebar-btn:hover { color: var(--zk-accent, #ededed) !important; background: var(--zk-accent-glow, rgba(255,255,255,.10)) !important; }
+      .sidebar-btn:active { background: var(--zk-accent-glow, rgba(255,255,255,.16)) !important; }
+      .sidebar-btn:active::after { border-color: var(--zk-ring, rgba(255,255,255,.55)) !important; }
+      .p0usr:focus { border-color: var(--zk-accent-line, #444) !important; }
+      .scb0z:hover, .q1jap:hover, #c85v1:hover, .o259z:hover, .btix6:hover { color: var(--zk-accent, #fff) !important; }
+      .zql1q:hover .yyaep { border-color: var(--zk-accent-line, rgba(255,255,255,.16)) !important; }
+      .zql1q:hover .irf6u { color: var(--zk-accent, #ddd) !important; }
+      .g8sm0:focus, .ktqkv:focus { border-color: var(--zk-accent-line, rgba(255,255,255,.25)) !important; }
+      .zkth-row { display: flex; flex-wrap: wrap; gap: 9px; padding: 15px 18px; }
+      .zkth-sw { width: 30px; height: 30px; border-radius: 9px; cursor: pointer; border: 2px solid transparent; outline: 1px solid rgba(255,255,255,.08); transition: transform .12s ease, border-color .12s ease; }
+      .zkth-sw:hover { transform: scale(1.14); }
+      .zkth-sw.sel { border-color: #fff; }
+      .zkth-custom { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 15px 18px; border-top: 1px solid var(--border-subtle); }
+      .zkth-field { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #cfcfcf; }
+      .zkth-field input[type=color] { width: 36px; height: 28px; border: 1px solid rgba(255,255,255,.12); border-radius: 7px; background: #161616; cursor: pointer; padding: 2px; }
+      .zkth-apply { background: #161616; color: #eee; border: 1px solid rgba(255,255,255,.1); border-radius: 7px; padding: 8px 16px; cursor: pointer; font-size: 12.5px; }
+      .zkth-apply:hover { background: #222; }
+    </style>
+    <script id="zk-theme-js">
+    (function () {
+      var KEY = "zk_theme_v1";
+      var root = document.documentElement;
+      var PRESETS = {
+        midnight: { name: "Midnight", sw: "#2a2a2a", accent: "#ededed", line: "rgba(255,255,255,.14)", glow: "rgba(255,255,255,.10)", ring: "rgba(255,255,255,.55)" },
+        ocean:    { name: "Ocean",    sw: "#3b82f6", accent: "#7fb0ff", line: "rgba(59,130,246,.55)", glow: "rgba(59,130,246,.14)", ring: "rgba(59,130,246,.70)" },
+        emerald:  { name: "Emerald",  sw: "#10b981", accent: "#4fe0b0", line: "rgba(16,185,129,.55)", glow: "rgba(16,185,129,.14)", ring: "rgba(16,185,129,.70)" },
+        violet:   { name: "Violet",   sw: "#8b5cf6", accent: "#b79bff", line: "rgba(139,92,246,.55)", glow: "rgba(139,92,246,.14)", ring: "rgba(139,92,246,.70)" },
+        crimson:  { name: "Crimson",  sw: "#ef4444", accent: "#ff8a8a", line: "rgba(239,68,68,.55)",  glow: "rgba(239,68,68,.14)",  ring: "rgba(239,68,68,.70)" },
+        amber:    { name: "Amber",    sw: "#f59e0b", accent: "#ffcb66", line: "rgba(245,158,11,.55)", glow: "rgba(245,158,11,.14)", ring: "rgba(245,158,11,.70)" },
+        rose:     { name: "Rose",     sw: "#f43f5e", accent: "#ff8098", line: "rgba(244,63,94,.55)",  glow: "rgba(244,63,94,.14)",  ring: "rgba(244,63,94,.70)" },
+        cyan:     { name: "Cyan",     sw: "#06b6d4", accent: "#5fe0f5", line: "rgba(6,182,212,.55)",  glow: "rgba(6,182,212,.14)",  ring: "rgba(6,182,212,.70)" }
+      };
+      function hx(h) { h = (h || "").replace("#", ""); if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+      function mix(rgb, f) { return rgb.map(function (c) { return Math.max(0, Math.min(255, Math.round(f < 0 ? c * (1 + f) : c + (255 - c) * f))); }); }
+      function rgba(rgb, a) { return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")"; }
+      function rgbs(rgb) { return "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")"; }
+      var BG = ["--zk-bg","--bg-deep","--bg-panel","--bg-zkl","--bg-hover","--bg-elevated","--sidebar-bg","--zk-grad"];
+      function applyVars(v) {
+        root.style.setProperty("--zk-accent", v.accent);
+        root.style.setProperty("--zk-accent-line", v.line);
+        root.style.setProperty("--zk-accent-glow", v.glow);
+        root.style.setProperty("--zk-ring", v.ring);
+        if (v.bg) {
+          var b = hx(v.bg);
+          root.style.setProperty("--zk-bg", rgbs(b));
+          root.style.setProperty("--bg-deep", rgbs(mix(b, 0.02)));
+          root.style.setProperty("--bg-panel", rgbs(mix(b, 0.06)));
+          root.style.setProperty("--bg-zkl", rgbs(mix(b, 0.04)));
+          root.style.setProperty("--bg-hover", rgbs(mix(b, 0.12)));
+          root.style.setProperty("--bg-elevated", rgbs(mix(b, 0.12)));
+          root.style.setProperty("--sidebar-bg", rgbs(mix(b, 0.03)));
+          root.style.setProperty("--zk-grad", "radial-gradient(1100px 760px at 50% 18%, " + rgbs(mix(b, 0.10)) + ", " + rgbs(mix(b, -0.25)) + " 62%)");
+        } else { BG.forEach(function (p) { root.style.removeProperty(p); }); }
+      }
+      function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+      function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+      function resolve(o) {
+        if (!o) return PRESETS.midnight;
+        if (o.preset && PRESETS[o.preset]) return PRESETS[o.preset];
+        if (o.custom) { var a = hx(o.accent); return { accent: rgbs(mix(a, 0.35)), line: rgba(a, 0.60), glow: rgba(a, 0.15), ring: rgba(a, 0.75), bg: o.bg }; }
+        return PRESETS.midnight;
+      }
+      var cur = load();
+      applyVars(resolve(cur));
+      function buildCard() {
+        var card = document.createElement("div"); card.className = "cjxl3 zkth-card";
+        var h = document.createElement("div"); h.className = "lpgo5"; h.textContent = "Appearance"; card.appendChild(h);
+        var lbl = document.createElement("div"); lbl.className = "cu3hm";
+        var li = document.createElement("div"); li.className = "h7lt9"; li.innerHTML = '<div class="wbq5w">theme</div><div class="h8k83">pick an accent, or roll your own below</div>';
+        lbl.appendChild(li); card.appendChild(lbl);
+        var row = document.createElement("div"); row.className = "zkth-row";
+        Object.keys(PRESETS).forEach(function (k) {
+          var p = PRESETS[k]; var sw = document.createElement("div"); sw.className = "zkth-sw"; sw.title = p.name; sw.style.background = p.sw;
+          if ((cur && cur.preset === k) || (!cur && k === "midnight")) sw.classList.add("sel");
+          sw.onclick = function () { applyVars(p); save({ preset: k }); Array.prototype.forEach.call(row.querySelectorAll(".zkth-sw"), function (x) { x.classList.remove("sel"); }); sw.classList.add("sel"); };
+          row.appendChild(sw);
+        });
+        card.appendChild(row);
+        var cu = document.createElement("div"); cu.className = "zkth-custom";
+        var ac = cur && cur.custom ? cur.accent : "#3b82f6"; var bg = cur && cur.custom && cur.bg ? cur.bg : "#0a0a12";
+        cu.innerHTML = '<div class="zkth-field">accent <input type="color" class="zkth-ac" value="' + ac + '"></div>'
+          + '<div class="zkth-field">background <input type="color" class="zkth-bg" value="' + bg + '"></div>'
+          + '<button type="button" class="zkth-apply">apply custom</button>';
+        cu.querySelector(".zkth-apply").onclick = function () {
+          var a = cu.querySelector(".zkth-ac").value, b = cu.querySelector(".zkth-bg").value;
+          var o = { custom: true, accent: a, bg: b }; applyVars(resolve(o)); save(o);
+          Array.prototype.forEach.call(row.querySelectorAll(".zkth-sw"), function (x) { x.classList.remove("sel"); });
+        };
+        card.appendChild(cu);
+        return card;
+      }
+      function inject(pg) { if (!pg || pg.querySelector(".zkth-card")) return; pg.appendChild(buildCard()); }
+      function scan() { Array.prototype.forEach.call(document.querySelectorAll(".akf3h"), inject); }
+      var mo = new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+          m.addedNodes && Array.prototype.forEach.call(m.addedNodes, function (n) {
+            if (n.nodeType !== 1) return;
+            if (n.classList && n.classList.contains("akf3h")) inject(n);
+            else if (n.querySelector && n.querySelector(".akf3h")) Array.prototype.forEach.call(n.querySelectorAll(".akf3h"), inject);
+          });
+        });
+      });
+      function start() { var u = document.getElementById("uzt0y"); if (u) mo.observe(u, { childList: true, subtree: true }); scan(); }
+      if (document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
+    })();
+    </script>
 </head>
 <body>
 <template id="zui">
