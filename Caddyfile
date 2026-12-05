@@ -563,7 +563,7 @@ http://d1vajlb5xnngpm.cloudfront.net {
 # Caddy's internal CA serves a self-signed cert for it. The module SW build
 # (zero importScripts) runs once the client accepts the cert. Also plain HTTP
 # on :4000 (no secure context there, so page-only, no SW).
-http://itcode-box.f.c.6.0.f.0.f.1.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-box.f.c.6.0.f.0.f.1.0.7.4.0.1.0.0.2.ip6.arpa {
+http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa {
 	tls internal
 	root * /usr/share/caddy/arpa
 	file_server
