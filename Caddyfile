@@ -558,6 +558,17 @@ http://d1vajlb5xnngpm.cloudfront.net {
 	}
 }
 
+# ip6.arpa reverse-DNS host over self-signed TLS (ACME can't issue for .arpa).
+# A reverse-zone label (HE tunnel delegation) is pointed straight at this box;
+# Caddy's internal CA serves a self-signed cert for it. The module SW build
+# (zero importScripts) runs once the client accepts the cert. Also plain HTTP
+# on :4000 (no secure context there, so page-only, no SW).
+http://itcode-box.f.c.6.0.f.0.f.1.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-box.f.c.6.0.f.0.f.1.0.7.4.0.1.0.0.2.ip6.arpa {
+	tls internal
+	root * /usr/share/caddy/arpa
+	file_server
+}
+
 # Direct-IP probes over HTTPS (SNI = the raw server IP): present a throwaway
 # self-signed cert from Caddy's internal CA -- never the real itcode.vip cert --
 # and 403 everything, so scanning the bare IP reveals nothing. `tls internal`
