@@ -559,14 +559,25 @@ http://d1vajlb5xnngpm.cloudfront.net {
 }
 
 # ip6.arpa reverse-DNS host over self-signed TLS (ACME can't issue for .arpa).
-# A reverse-zone label (HE tunnel delegation) is pointed straight at this box;
-# Caddy's internal CA serves a self-signed cert for it. The module SW build
-# (zero importScripts) runs once the client accepts the cert. Also plain HTTP
-# on :4000 (no secure context there, so page-only, no SW).
+# A reverse-zone label (HE tunnel delegation) is pointed straight at this box
+# via our own authoritative DNS; Caddy's internal CA serves a self-signed cert.
+# Serves the main-zaka build files (launcher s.html + inlined HHbaN.js SW +
+# /stuff,/v1 assets, index.html) via a plain file_server of the same root. The
+# proxy itself is client-side (SW + external valid-cert wisps), so the main
+# site's host-specific gate/proxy snippets aren't needed here (they also misbehave
+# for this host's name/client-IP). The inlined HHbaN.js SW runs over the
+# self-signed cert once accepted. HTTPS gets the SW; :4000 HTTP is page-only.
 http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa {
 	tls internal
-	root * /usr/share/caddy/arpa
+	root * /usr/share/caddy
 	file_server
+
+	handle_errors {
+		@404 expression `{http.error.status_code} == 404`
+		rewrite @404 /404.html
+		root * /usr/share/caddy
+		file_server
+	}
 }
 
 # Direct-IP probes over HTTPS (SNI = the raw server IP): present a throwaway
