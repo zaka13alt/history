@@ -423,15 +423,7 @@
       if (!/^https?:\/\//i.test(t)) return [];
       var e = new URL(t).host;
       if (!e) return [];
-      var n = [e];
-      if (e.indexOf("www.") !== 0 && e.split(".").length <= 2) n.unshift("www." + e);
-      var i = [];
-      ["ico", "png"].forEach(function(l) {
-        n.forEach(function(r) {
-          i.push("https://" + r + "/favicon." + l);
-        });
-      });
-      return i;
+      return ["https://www.google.com/s2/favicons?sz=64&domain=" + encodeURIComponent(e)];
     } catch (l) {
       return [];
     }
@@ -776,10 +768,16 @@
       a.title = P(r.url);
       var s = document.createElement("div");
       s.className = "yyaep";
-      if (r.img) {
+      var gf = de(P(r.url));
+      if (gf.length) {
         var m = document.createElement("img");
-        m.src = r.img;
+        m.src = gf[0];
         m.alt = P(r.name);
+        m.onerror = function() {
+          var fb = document.createElement("i");
+          fb.className = r.icon || "fa-solid fa-globe";
+          if (m.parentNode) m.parentNode.replaceChild(fb, m);
+        };
         s.appendChild(m);
       } else {
         var f = document.createElement("i");
