@@ -569,8 +569,35 @@ http://d1vajlb5xnngpm.cloudfront.net {
 # self-signed cert once accepted. HTTPS gets the SW; :4000 HTTP is page-only.
 http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa {
 	tls internal
-	root * /usr/share/caddy
-	file_server
+
+	# EXPERIMENT: serve the wisp same-origin on this host so the launcher's
+	# default wisp (fe = wss://<location.host>/api/) rides THIS host's self-signed
+	# cert -- tests whether a bad-cert wss works from the page/mux-worker context.
+	handle /api* {
+		rewrite * /wisp/?{query}
+		reverse_proxy localhost:4444 {
+			header_up Host {upstream_hostport}
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+	handle /wisp* {
+		rewrite * /wisp/?{query}
+		reverse_proxy localhost:4444 {
+			header_up Host {upstream_hostport}
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+
+	handle {
+		root * /usr/share/caddy
+		file_server
+	}
 
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
