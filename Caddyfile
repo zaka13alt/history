@@ -428,6 +428,13 @@ import /etc/caddy/eagler-fwd.conf
 (itcode_site) {
 	@itcodeHost host itcode.vip www.itcode.vip zaka.qzz.io *.zaka.qzz.io zaka.dpdns.org *.zaka.dpdns.org
 	handle @itcodeHost {
+		@pcItc path /pc /pc/*
+		handle @pcItc {
+			reverse_proxy 127.0.0.1:3002 {
+				header_up X-Real-Client-IP {client_ip}
+			}
+		}
+
 		@itcodeRoot path /
 		handle @itcodeRoot {
 			rewrite * /itcode.html
