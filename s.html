@@ -217,7 +217,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
         </button>
         <div class="sidebar-sep"></div>
-        <button class="sidebar-btn" id="sidebar-settings" title="s3ttin7gs" aria-label="s3ttin7gs">
+        <button class="sidebar-btn" id="sidebar-settings" title="jcmmnivj" aria-label="jcmmnivj">
             <i class="fa-solid fa-gear" style="font-size:15px;"></i>
         </button>
     </aside>
@@ -397,7 +397,7 @@
   var Ee = document.getElementById("sidebar-settings");
   var ce = document.getElementById("u77ct");
   var q = null;
-  var k = "education://settings";
+  var k = "zaka://settings";
   var J = "50000";
   var K = "50001";
   var z = "50002";
@@ -423,7 +423,7 @@
       if (!/^https?:\/\//i.test(t)) return [];
       var e = new URL(t).host;
       if (!e) return [];
-      return ["https://www.google.com/s2/favicons?sz=64&domain=" + encodeURIComponent(e)];
+      return ["https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=http://" + encodeURIComponent(e)];
     } catch (l) {
       return [];
     }
@@ -475,11 +475,63 @@
     await i.init();
     return i;
   }
-  var $ = null, L = null;
+  var engKey = "zkeng";
+  var ENGINE = localStorage.getItem(engKey) || "v2";
+  var ZKCODEC = {
+    encode: function (s) { if (!s) return s; var b = new TextEncoder().encode(s), k = [122, 107, 51, 57, 49, 51, 120, 111, 114], o = ""; for (var i = 0; i < b.length; i++) { var v = b[i] ^ k[i % k.length]; o += (v >> 4).toString(16) + (v & 15).toString(16); } return o; },
+    decode: function (s) { if (!s) return s; var k = [122, 107, 51, 57, 49, 51, 120, 111, 114]; function hx(str) { var n = str.length >> 1, b = new Uint8Array(n); for (var i = 0; i < n; i++) { b[i] = parseInt(str.substr(i * 2, 2), 16) ^ k[i % k.length]; } try { return new TextDecoder().decode(b); } catch (e) { return str; } } function hl(str) { var h = 0; while (h < str.length && "0123456789abcdefABCDEF".indexOf(str.charAt(h)) >= 0) h++; return h - (h % 2); } var h = hl(s), out = hx(s.slice(0, h)), rest = s.slice(h); if (rest.charAt(0) === "#") { var hh = hl(rest.slice(1)); if (hh > 0) return out + "#" + hx(rest.substr(1, hh)) + rest.slice(1 + hh); } return out + rest; }
+  };
+  function zkLoadScript(src) {
+    return new Promise(function(res, rej) {
+      if (document.querySelector('script[data-zk="' + src + '"]')) return res();
+      var sc = document.createElement("script");
+      sc.src = src; sc.setAttribute("data-zk", src);
+      sc.onload = function() { res(); }; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  function zkEnsureIDB() {
+    return new Promise(function(resolve) {
+      try {
+        var req = indexedDB.open("__60745", 1);
+        req.onupgradeneeded = function() {
+          var db = req.result;
+          ["config", "cookies", "publicSuffixList", "redirectTrackers", "referrerPolicies"].forEach(function(nm) {
+            if (!db.objectStoreNames.contains(nm)) db.createObjectStore(nm);
+          });
+        };
+        req.onsuccess = function() { try { req.result.close(); } catch (e) {} resolve(); };
+        req.onerror = function() { resolve(); };
+        req.onblocked = function() { resolve(); };
+      } catch (e) { resolve(); }
+    });
+  }
+  var _zkv1c = null, _zkv1t = null;
+  async function makeV1(t) {
+    await zkLoadScript("/v1/mux.js");
+    await zkLoadScript("/v1/all.js");
+    await zkEnsureIDB();
+    if (!_zkv1c) {
+      var LC = __60745LoadController();
+      _zkv1c = new LC.__60745Controller({ prefix: "/zv1/", files: { wasm: "/v1/s.wasm", all: "/v1/all.js", sync: "/v1/cloudstorage-sync.js" }, codec: ZKCODEC });
+      await _zkv1c.init();
+    }
+    await navigator.serviceWorker.register("/HHbaN.js", { scope: "/", updateViaCache: "none" });
+    await navigator.serviceWorker.ready;
+    if (!_zkv1t) {
+      var conn = new window.__83677.__83677Connection("/v1/mux-worker.js");
+      _zkv1t = conn.__050862(location.origin + "/v1/l1bc.mjs", [{ wisp: t }]);
+    }
+    await _zkv1t;
+    return _zkv1c;
+  }
+  var $ = null, L = null, $eng = null;
   function Le(t) {
-    if (L && $ === t) return L;
+    if (L && $ === t && $eng === ENGINE) return L;
     $ = t;
+    $eng = ENGINE;
     L = async function() {
+      if (ENGINE === "v1") return await makeV1(t);
       var e = await Ie(t);
       var n = await navigator.serviceWorker.register("/HHbaN.js", { scope: "/", updateViaCache: "none" });
       var i = n.active || await new Promise(function(r) {
@@ -713,6 +765,7 @@
     e.iframe.remove();
     if (e.newZklPage) e.newZklPage.remove();
     if (e.settingsPage) e.settingsPage.remove();
+    if (e._zkpoll) clearInterval(e._zkpoll);
     v.delete(t);
     if (v.size === 0) {
       E();
@@ -841,6 +894,20 @@
           n.frame = l.createFrame(n.iframe, { plugins: qe(n) });
           if (!n.frame) throw new Error("createFrame returned null");
           n.controller = l;
+          if (ENGINE === "v1" && typeof n.frame.addEventListener === "function") {
+            var zkBar = function (u) {
+              if (!u || n.isA1 || u === n.lastUrl) return;
+              n.url = u; n.lastUrl = u;
+              try { n.title.textContent = new URL(u).hostname; } catch (e) { n.title.textContent = u; }
+              me(n, u);
+              if (n.iframe && n.iframe.classList.contains("p2tra")) { d.value = u; _(u); }
+            };
+            n.frame.addEventListener("urlchange", function (ev) { zkBar(ev && ev.url); });
+            if (n._zkpoll) clearInterval(n._zkpoll);
+            n._zkpoll = setInterval(function () {
+              try { var u = n.frame && n.frame.url; if (u) zkBar(u); } catch (e) {}
+            }, 800);
+          }
         }
         n.lastUrl = t;
         n.frame.go(t);
@@ -883,8 +950,8 @@
         I(t);
       };
       var l = document.createElement("div");
-      l.className = "d6yw8";
-      l.textContent = "s3ttin7gs";
+      l.className = "d6yw8 irf6u";
+      l.textContent = "jcmmnivj";
       n.appendChild(i);
       n.appendChild(l);
       var r = document.createElement("div");
@@ -896,7 +963,7 @@
       s.className = "cu3hm";
       var m = document.createElement("div");
       m.className = "h7lt9";
-      m.innerHTML = '<div class="wbq5w">w13p</div><div class="h8k83">self explanitory</div>';
+      m.innerHTML = '<div class="wbq5w irf6u">znjk</div><div class="h8k83">self explanitory</div>';
       var f = document.createElement("input");
       f.className = "g8sm0";
       f.type = "text";
@@ -954,6 +1021,24 @@
       W.appendChild(R);
       A.appendChild(Q);
       A.appendChild(W);
+      var engRow = document.createElement("div");
+      engRow.className = "cu3hm";
+      var engLbl = document.createElement("div");
+      engLbl.className = "h7lt9";
+      engLbl.innerHTML = '<div class="wbq5w irf6u">khdyx</div><div class="h8k83">swap v2/v1 if a site won\u2019t load</div>';
+      var ENG = document.createElement("select");
+      ENG.className = "ktqkv irf6u";
+      [{ v: "v2", n: "g2" }, { v: "v1", n: "g1" }].forEach(function(g) {
+        var w = document.createElement("option");
+        w.className = "irf6u";
+        w.value = g.v;
+        w.textContent = g.n;
+        if (g.v === ENGINE) w.selected = true;
+        ENG.appendChild(w);
+      });
+      engRow.appendChild(engLbl);
+      engRow.appendChild(ENG);
+      A.appendChild(engRow);
       var adSec = document.createElement("div");
       adSec.className = "cjxl3";
       var adHdr = document.createElement("div");
@@ -1033,7 +1118,7 @@
       pkBox.className = "cu3hm";
       var pkLbl = document.createElement("div");
       pkLbl.className = "h7lt9";
-      pkLbl.innerHTML = '<div class="wbq5w">panic key</div><div class="h8k83">click the box, press a key — hit it anywhere to send the whole tab to the url below</div>';
+      pkLbl.innerHTML = '<div class="wbq5w irf6u">kuine pcx</div><div class="h8k83">click the box, press a key — hit it anywhere to send the whole tab to the url below</div>';
       var pkIn = document.createElement("input");
       pkIn.className = "g8sm0";
       pkIn.type = "text";
@@ -1087,6 +1172,8 @@
         localStorage.setItem(ae, x);
         B = R.value;
         localStorage.setItem(ie, B);
+        ENGINE = ENG.value;
+        localStorage.setItem(engKey, ENGINE);
         var adsOn = adSel.value === "on";
         var wasAdsOn = localStorage.getItem("ads") === "true";
         localStorage.setItem("ads", adsOn ? "true" : "false");
@@ -1132,7 +1219,7 @@
     if (t.newZklPage) t.newZklPage.style.display = "none";
     d.value = k;
     t.url = k;
-    t.title.textContent = "s3ttin7gs";
+    t.title.innerHTML = '<span class="irf6u">jcmmnivj</span>';
     document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-gear"></i>';
     h = t.id;
     I(t);
@@ -1235,9 +1322,9 @@
       var n = v.get(h);
       if (!e || !n) return;
       xe();
-      if (e === k || e === J || e === K || e === z || e.startsWith("education://")) {
+      if (e === k || e === J || e === K || e === z || e.startsWith("zaka://")) {
         n.url = k;
-        n.title.textContent = "s3ttin7gs";
+        n.title.innerHTML = '<span class="irf6u">jcmmnivj</span>';
         H(n);
         return;
       }
@@ -1285,7 +1372,7 @@
     var t = v.get(h);
     if (t) {
       t.url = k;
-      t.title.textContent = "s3ttin7gs";
+      t.title.innerHTML = '<span class="irf6u">jcmmnivj</span>';
       H(t);
     }
   };
