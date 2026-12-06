@@ -1,4 +1,4 @@
-import { EpoxyServer } from "epoxy-server-node";
+import { FinalWisp } from "finalwisp-server-node";
 import { createServer } from "node:http";
 import { connect } from "node:net";
 import { readFileSync } from "node:fs";
@@ -17,38 +17,91 @@ const userConfig = JSON.parse(
 const EPOXY_HOST = "127.0.0.1";
 const EPOXY_PORT = 4444;
 const APP_PORT = 3000;
-const SOCKS_PORT = 35344;
+const SOCKS_HOST = "10.200.0.2"; // kernel-WireGuard Mullvad netns SOCKS, reached over veth
+const SOCKS_PORT = 1080;
 
-// wireproxy exposes a SOCKS5 proxy on SOCKS_PORT. detect-port returns the port
-// itself when it's free, so a result !== SOCKS_PORT means something is listening
-// (the tunnel is up). If it's down, drop the proxy options so epoxy dials
-// upstreams directly instead of failing every request.
-const socksUp = (await detect(SOCKS_PORT)) !== SOCKS_PORT;
-if (!socksUp) {
-  console.error(`socks5 :${SOCKS_PORT} not listening; starting without proxy (direct connections)`);
-}
-const proxyOptions = socksUp
-  ? {
-      socks5: `socks5://127.0.0.1:${SOCKS_PORT}`, // no auth
-      resolveIpv6: true, // resolve AAAA and dial IPv6 upstreams (wireproxy routes v6)
-    }
-  : {};
-
-const wisp = new EpoxyServer({
-  ...userConfig,
-  host: EPOXY_HOST,
-  port: EPOXY_PORT,
-  prefix: "/wisp",
-  ...proxyOptions,
-  useRealIpHeaders: true, // log the real client IP we pass along
-  logLevel: "error", // only errors are printed (to stderr)
+// Probe the kernel-WG SOCKS in the netns; if it's down, dial upstreams directly.
+const probeSocks = () => new Promise((resolve) => {
+  const s = connect(SOCKS_PORT, SOCKS_HOST);
+  s.setTimeout(2000);
+  s.on("connect", () => { s.destroy(); resolve(true); });
+  s.on("error", () => resolve(false));
+  s.on("timeout", () => { s.destroy(); resolve(false); });
 });
-try {
-  await wisp.listen();
-} catch (err) {
-  console.error("epoxy failed to start:", err.message);
-  process.exit(1);
+// At boot node-app may start before the kernel-WG SOCKS netns is ready; wait for it
+// (up to ~40s) rather than silently falling back to direct/untunneled connections.
+let socksUp = false;
+for (let i = 0; i < 20 && !socksUp; i++) {
+  socksUp = await probeSocks();
+  if (!socksUp) await new Promise((r) => setTimeout(r, 2000));
 }
+if (!socksUp) {
+  console.error(`socks5 ${SOCKS_HOST}:${SOCKS_PORT} not reachable; starting without proxy (direct connections)`);
+}
+function buildWispOptions(up) {
+  const proxyOptions = up
+    ? { socks5: { host: SOCKS_HOST, port: SOCKS_PORT, remoteDns: true } }
+    : {};
+  return {
+    ...userConfig,
+    host: EPOXY_HOST,
+    port: EPOXY_PORT,
+    prefix: "/wisp",
+    ...proxyOptions,
+    useRealIpHeaders: true, // log the real client IP we pass along
+    logLevel: "error", // only errors are printed (to stderr)
+  };
+}
+
+// finalwisp has no built-in direct fallback ("if the proxy fails, the stream fails"), so we switch its
+// upstream at this layer: run via the socks when it is up, direct when it is down.
+let wisp = null;
+let wispSocksUp = null;
+async function launchWisp(up) {
+  wisp = new FinalWisp(buildWispOptions(up));
+  await wisp.listen();
+  wispSocksUp = up;
+  console.error(`finalwisp up on ${EPOXY_HOST}:${EPOXY_PORT} (${up ? `via socks ${SOCKS_HOST}:${SOCKS_PORT}` : "direct"})`);
+}
+try {
+  await launchWisp(socksUp);
+} catch (err) {
+  console.error("finalwisp failed to start:", err.message);
+  if (socksUp) {
+    try { await launchWisp(false); console.error("started direct after the socks start failed"); }
+    catch (e2) { console.error("direct start failed:", e2.message); process.exit(1); }
+  } else {
+    process.exit(1);
+  }
+}
+
+// Watch the socks port: on a transition, relaunch finalwisp direct <-> via socks. A failed socks relaunch
+// falls back to direct so the proxy never stays down because the socks is unreachable.
+let relaunching = false;
+setInterval(async () => {
+  if (relaunching) return;
+  let up;
+  try { up = await probeSocks(); } catch { up = false; }
+  if (up === wispSocksUp) return;
+  relaunching = true;
+  try {
+    console.error(`socks ${up ? "came up" : "went down"}; relaunching finalwisp ${up ? "via socks" : "direct"}`);
+    try { await wisp.close(); } catch (e) { console.error("wisp close during relaunch:", e.message); }
+    try {
+      await launchWisp(up);
+    } catch (err) {
+      console.error("finalwisp relaunch failed:", err.message);
+      if (up) {
+        try { await launchWisp(false); console.error("fell back to direct"); }
+        catch (e2) { console.error("direct fallback failed:", e2.message); wispSocksUp = null; }
+      } else {
+        wispSocksUp = null;
+      }
+    }
+  } finally {
+    relaunching = false;
+  }
+}, 15000);
 
 function routeToEpoxy(req, socket, head) {
   const upstream = connect(EPOXY_PORT, EPOXY_HOST);

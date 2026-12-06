@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "detect-port": "^2.1.0",
-    "epoxy-server-node": "file:epoxy-fixed.tgz",
+    "finalwisp-server-node": "file:finalwisp-server-node-1.6.0.tgz",
     "ws": "^8.18.0"
   }
 }
