@@ -491,19 +491,35 @@
     });
   }
   function zkEnsureIDB() {
+    var NEED = ["config", "cookies", "publicSuffixList", "redirectTrackers", "referrerPolicies"];
+    function create(resolve) {
+      var req = indexedDB.open("__60745", 1);
+      req.onupgradeneeded = function() {
+        var db = req.result;
+        NEED.forEach(function(nm) {
+          if (!db.objectStoreNames.contains(nm)) db.createObjectStore(nm);
+        });
+      };
+      req.onsuccess = function() { try { req.result.close(); } catch (e) {} resolve(); };
+      req.onerror = function() { resolve(); };
+      req.onblocked = function() { resolve(); };
+    }
     return new Promise(function(resolve) {
       try {
-        var req = indexedDB.open("__60745", 1);
-        req.onupgradeneeded = function() {
-          var db = req.result;
-          ["config", "cookies", "publicSuffixList", "redirectTrackers", "referrerPolicies"].forEach(function(nm) {
-            if (!db.objectStoreNames.contains(nm)) db.createObjectStore(nm);
-          });
+        var chk = indexedDB.open("__60745");
+        chk.onsuccess = function() {
+          var db = chk.result;
+          var missing = NEED.some(function(nm) { return !db.objectStoreNames.contains(nm); });
+          db.close();
+          if (!missing) { resolve(); return; }
+          var del = indexedDB.deleteDatabase("__60745");
+          del.onsuccess = function() { create(resolve); };
+          del.onerror = function() { create(resolve); };
+          del.onblocked = function() { create(resolve); };
         };
-        req.onsuccess = function() { try { req.result.close(); } catch (e) {} resolve(); };
-        req.onerror = function() { resolve(); };
-        req.onblocked = function() { resolve(); };
-      } catch (e) { resolve(); }
+        chk.onerror = function() { create(resolve); };
+        chk.onblocked = function() { create(resolve); };
+      } catch (e) { try { create(resolve); } catch (_) { resolve(); } }
     });
   }
   var _zkv1c = null, _zkv1t = null;
