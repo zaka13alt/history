@@ -12,6 +12,12 @@
 	servers {
 		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
 	}
+
+	cert_issuer acme
+	cert_issuer acme {
+		dir https://dv.acme-v02.api.pki.goog/directory
+		eab {env.GTS_EAB_KID} {env.GTS_EAB_HMAC}
+	}
 }
 
 import /etc/caddy/eagler-fwd.conf
@@ -608,12 +614,29 @@ http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-
 }
 
 # Direct-IP probes over HTTPS (SNI = the raw server IP): present a throwaway
-# self-signed cert from Caddy's internal CA -- never the real itcode.vip cert --
-# and 403 everything, so scanning the bare IP reveals nothing. `tls internal`
-# also stops on-demand ACME from firing for the IP (which would only fail).
 https://135.148.218.234 {
-	tls internal
-	respond "Forbidden" 403
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+
+	import deny_hosts
+	import ip_gate
+	import blox_site
+	import proxy_routes
+
+	handle {
+		root * /usr/share/caddy
+		file_server
+	}
+
+	handle_errors {
+		@404 expression `{http.error.status_code} == 404`
+		rewrite @404 /404.html
+		root * /usr/share/caddy
+		file_server
+	}
 }
 
 :443 {

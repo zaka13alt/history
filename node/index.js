@@ -40,7 +40,7 @@ if (!socksUp) {
 }
 function buildWispOptions(up) {
   const proxyOptions = up
-    ? { socks5: { host: SOCKS_HOST, port: SOCKS_PORT, remoteDns: true } }
+    ? { socks5: { host: SOCKS_HOST, port: SOCKS_PORT, remoteDns: false } }
     : {};
   return {
     ...userConfig,
@@ -48,6 +48,7 @@ function buildWispOptions(up) {
     port: EPOXY_PORT,
     prefix: "/wisp",
     ...proxyOptions,
+    extraArgs: ["--dns-server", "1.1.1.3", "--dns-server", "1.0.0.3"],
     useRealIpHeaders: true, // log the real client IP we pass along
     logLevel: "error", // only errors are printed (to stderr)
   };
