@@ -16,16 +16,6 @@
 
 import /etc/caddy/eagler-fwd.conf
 
-# FlareSolverr. It only serves /v1 (no trailing slash), so drop one if present.
-(flaresolverr) {
-	handle_path /flaresolverr/* {
-		@fsTrailingSlash path_regexp fstrail ^(.+)/$
-		rewrite @fsTrailingSlash {re.fstrail.1}
-
-		reverse_proxy localhost:8191
-	}
-}
-
 # Host-based denials. These are handle blocks (not bare respond) so they run
 # before every other handle; a bare respond is ordered after handle and never fired.
 (deny_hosts) {
@@ -209,7 +199,6 @@ import /etc/caddy/eagler-fwd.conf
 	# no-cache still uses the cached copy, it just checks the ETag first (a cheap 304).
 	@pages path / *.html *.xml *.svg *.js
 	header @pages Cache-Control "no-cache"
-	import flaresolverr
 	import use_counter
 	import chat_room
 	import password_verify
@@ -570,6 +559,17 @@ http://d1vajlb5xnngpm.cloudfront.net {
 http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa {
 	tls internal
 
+	log {
+		output file /var/log/caddy/arpa.log {
+			roll_size 20MiB
+			roll_keep 5
+			roll_keep_for 336h
+		}
+		format json
+	}
+
+	import proxy_routes
+
 	# EXPERIMENT: serve the wisp same-origin on this host so the launcher's
 	# default wisp (fe = wss://<location.host>/api/) rides THIS host's self-signed
 	# cert -- tests whether a bad-cert wss works from the page/mux-worker context.
@@ -731,8 +731,6 @@ https://135.148.218.234 {
 	@private172 header_regexp Host ^172\.(1[6-9]|2[0-9]|3[0-1])\.
 
 	handle @private10 {
-		import flaresolverr
-
 		handle {
 			root * /usr/share/caddy
 			file_server
@@ -740,8 +738,6 @@ https://135.148.218.234 {
 	}
 
 	handle @private192 {
-		import flaresolverr
-
 		handle {
 			root * /usr/share/caddy
 			file_server
@@ -749,8 +745,6 @@ https://135.148.218.234 {
 	}
 
 	handle @private172 {
-		import flaresolverr
-
 		handle {
 			root * /usr/share/caddy
 			file_server
@@ -818,8 +812,6 @@ http://localhost, http://127.0.0.1 {
 		respond @askWildcard "refused: wildcard DNS hostname" 403
 		respond 200
 	}
-
-	import flaresolverr
 
 	handle {
 		root * /usr/share/caddy
