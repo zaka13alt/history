@@ -316,7 +316,7 @@ async function sessionAccepted() {
 // this page can read it. Never creates the database when it is missing.
 function zakaSession() {
   return new Promise((resolve) => {
-    const open = indexedDB.open("__K5qkWTpA_controller");
+    const open = indexedDB.open("____476557_controller");
     open.onupgradeneeded = () => open.transaction.abort();
     open.onerror = () => resolve(null);
     open.onsuccess = () => {

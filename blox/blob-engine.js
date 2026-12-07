@@ -267,7 +267,7 @@ self.XMLHttpRequest.prototype = NativeXHR.prototype;
 async function sessionAccepted() { const result = await upstream({ url: SESSION_CHECK, method: "GET", headers: [], body: null }); return result.status === 200; }
 function zakaSession() {
   return new Promise((resolve) => {
-    const open = indexedDB.open("__K5qkWTpA_controller");
+    const open = indexedDB.open("____476557_controller");
     open.onupgradeneeded = () => open.transaction.abort();
     open.onerror = () => resolve(null);
     open.onsuccess = () => {

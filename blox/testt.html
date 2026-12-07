@@ -76,7 +76,7 @@
   function readController() {
     return new Promise(function (resolve) {
       var open;
-      try { open = indexedDB.open("__K5qkWTpA_controller"); } catch (e) { return resolve(null); }
+      try { open = indexedDB.open("____476557_controller"); } catch (e) { return resolve(null); }
       open.onupgradeneeded = function () { try { open.transaction.abort(); } catch (e) {} };
       open.onerror = function () { resolve(null); };
       open.onsuccess = function () {

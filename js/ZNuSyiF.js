@@ -146,7 +146,7 @@
     }
 
     window.zakaNewWindowPlugin = function (onOpen) {
-        var MP = window.$K5qkWTpAController && window.$K5qkWTpAController.ManagedPlugin;
+        var MP = window.$__476557Controller && window.$__476557Controller.ManagedPlugin;
         if (!MP) return null;
         class NewWindowPlugin extends MP {
             constructor() { super("zaka-new-window", []); }
