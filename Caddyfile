@@ -223,6 +223,40 @@ import /etc/caddy/eagler-fwd.conf
 		}
 	}
 
+	@stream path /stream/*
+	handle @stream {
+		@badStream not method GET HEAD POST
+		respond @badStream 405
+		reverse_proxy https://tako.lyra.zip {
+			header_up Host tako.lyra.zip
+			header_up X-Tako-Proxy {env.TAKO_KEY}
+			header_up X-Tako-Viewer-Ip {client_ip}
+			header_up -X-Tako-Viewer
+			header_up -Cookie
+			header_up -Authorization
+			header_down -Set-Cookie
+			flush_interval -1
+		}
+	}
+
+	handle /tmdb/* {
+		uri strip_prefix /tmdb
+		uri query +api_key {env.TMDB_V3}
+		reverse_proxy https://api.themoviedb.org {
+			header_up Host api.themoviedb.org
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+
+	handle /timg/* {
+		uri strip_prefix /timg
+		reverse_proxy https://image.tmdb.org {
+			header_up Host image.tmdb.org
+			header_up -Cookie
+		}
+	}
+
 	# Let static.html discover config (w.json / base.json) from any origin.
 	@corsConfig path */w.json */base.json
 	header @corsConfig Access-Control-Allow-Origin "*"

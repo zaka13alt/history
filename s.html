@@ -1453,13 +1453,17 @@
   document.getElementById("sidebar-movies").onclick = function() {
     var t = E();
     var e = v.get(t);
-    if (!e) return;
-    b("https://cinejoy.pk/", t);
-    e.url = "https://cinejoy.pk/";
-    e.title.textContent = "m0vies";
-    d.value = "https://cinejoy.pk/";
-    document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
-    I(e);
+    if (e) {
+      e.iframe.src = "/movies.html";
+      e.localPage = "/movies.html";
+      e.url = "/m";
+      e.title.textContent = "m0vies";
+      d.value = "/m";
+      document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
+      N(e);
+      e.iframe.classList.add("p2tra");
+      I(e);
+    }
   };
   (function() {
     var t = document.getElementById("use-count"), e = document.getElementById("use-count-n");

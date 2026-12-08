@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>m0vies</title>
+<style>
+  :root { --bg:#0a0a0b; --bar:#141416; --text:#ededed; --dim:#8a8a90; --line:rgba(255,255,255,.08); --hover:rgba(255,255,255,.08); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; }
+  #bar { height:46px; display:flex; align-items:center; gap:12px; padding:0 12px; background:var(--bar); border-bottom:1px solid var(--line); }
+  #back { border:0; background:transparent; color:var(--text); font-size:1.15rem; line-height:1; width:34px; height:34px; border-radius:9px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  #back:hover { background:var(--hover); }
+  #ttl { font-size:.92rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sub { color:var(--dim); font-size:.78rem; margin-left:auto; white-space:nowrap; }
+  #wrap { position:absolute; top:46px; left:0; right:0; bottom:0; background:#000; }
+  iframe { width:100%; height:100%; border:0; display:block; }
+  #msg { position:absolute; inset:46px 0 0 0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; padding:24px; color:var(--dim); }
+  #msg b { color:var(--text); font-size:1.05rem; }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <button id="back" title="back" aria-label="back">&#8592;</button>
+    <div id="ttl">m0vies</div>
+    <div id="sub"></div>
+  </div>
+  <div id="wrap"></div>
+  <div id="msg"><b>Nothing to play</b><span id="msgt">Pick something from the grid.</span></div>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var type = (q.get("type") || "movie").toLowerCase();
+  var id = (q.get("id") || "").replace(/[^0-9]/g, "");
+  var s = (q.get("s") || "1").replace(/[^0-9]/g, "") || "1";
+  var e = (q.get("e") || "1").replace(/[^0-9]/g, "") || "1";
+  var ep = (q.get("ep") || "1").replace(/[^0-9]/g, "") || "1";
+  var title = (q.get("title") || "").slice(0, 160);
+  document.getElementById("ttl").textContent = title || "m0vies";
+  var back = document.getElementById("back");
+  back.onclick = function () {
+    try { if (window.parent && window.parent !== window) { window.parent.postMessage({ zk: "m-close" }, "*"); return; } } catch (x) {}
+    try { history.back(); } catch (x) {}
+  };
+  function fail(t) { var m = document.getElementById("msg"); document.getElementById("msgt").textContent = t; m.style.display = "flex"; }
+  if (!id) { fail("No title id was given."); return; }
+  var path;
+  if (type === "tv") { path = "/stream/play/tv/" + id + "/" + s + "/" + e; document.getElementById("sub").textContent = "S" + s + " · E" + e; }
+  else if (type === "anime") { path = "/stream/play/anime/" + id + "/" + ep; document.getElementById("sub").textContent = "EP " + ep; }
+  else { path = "/stream/play/movie/" + id; }
+  var fr = document.createElement("iframe");
+  fr.setAttribute("allow", "autoplay; fullscreen; picture-in-picture; encrypted-media");
+  fr.setAttribute("allowfullscreen", "");
+  fr.referrerPolicy = "no-referrer";
+  fr.src = path + "?autoplay=true";
+  document.getElementById("wrap").appendChild(fr);
+})();
+</script>
+</body>
+</html>
