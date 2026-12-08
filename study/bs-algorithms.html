@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algorithms &amp; complexity — ByteSchool</title>
+  <meta name="description" content="Algorithms and complexity: searching, sorting, recursion and Big-O notation, explained for beginners.">
+  <style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2933;background:#f7f9fc}
+a{color:#2563a6;text-decoration:none}a:hover{text-decoration:underline}
+header{background:#fff;border-bottom:1px solid #e3e8ef}
+.bar{max-width:960px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:20px;color:#14324f}.logo span{color:#2f8f5b}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:34px 20px 10px}
+.crumb{font-size:13px;color:#7b8794;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#14324f,#2f6f8f);color:#fff;border-radius:14px;padding:38px 30px;margin-bottom:30px}
+.hero h1{font-size:30px;margin-bottom:10px}.hero p{font-size:17px;opacity:.92;max-width:620px}
+h1{font-size:27px;color:#14324f;margin-bottom:12px}
+h2{font-size:20px;color:#1b3b57;margin:26px 0 10px}
+h3{font-size:16px;color:#28506e;margin:18px 0 6px}
+p{margin:10px 0}ul,ol{margin:10px 0 10px 24px}li{margin:4px 0}
+code{background:#eef2f7;border:1px solid #e0e6ee;border-radius:5px;padding:1px 5px;font:14px/1.5 "SFMono-Regular",Consolas,monospace;color:#8a3b61}
+pre{background:#14212e;color:#d7e3ee;border-radius:10px;padding:16px 18px;overflow:auto;margin:14px 0;font:13.5px/1.6 "SFMono-Regular",Consolas,monospace}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:22px 0}
+.card{display:block;background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:18px 20px}
+.card:hover{border-color:#2f8f5b;box-shadow:0 4px 16px rgba(20,50,79,.07);text-decoration:none}
+.card .k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#2f8f5b;font-weight:600}
+.card h3{margin:6px 0 4px;color:#14324f}.card p{font-size:14px;color:#52606d;margin:0}
+.note{background:#eef6f0;border-left:4px solid #2f8f5b;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:15px}
+.related{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:18px 20px;margin:26px 0}
+.related h3{margin:0 0 8px}.related a{display:inline-block;margin:3px 14px 3px 0}
+.pager{display:flex;justify-content:space-between;margin:26px 0;font-size:15px;font-weight:600}
+footer{border-top:1px solid #e3e8ef;background:#fff;margin-top:40px}
+.foot{max-width:960px;margin:0 auto;padding:22px 20px;display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#7b8794}
+.foot a{color:#52606d}</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="/" class="logo"><span>Byte</span>School</a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/study/bs-foundations.html">Foundations</a>
+      <a href="/study/bs-data.html">Data Structures</a>
+      <a href="/study/bs-algorithms.html" style="font-weight:700;color:#14324f">Algorithms</a>
+      <a href="/study/bs-systems.html">Systems</a>
+      <a href="/study/bs-web.html">The Web</a>
+      <a href="/study/bs-python.html">Python</a>
+      <a href="/study/bs-glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="crumb"><a href="/">Home</a> › <a href="/">Lessons</a> › Algorithms &amp; complexity</div>
+  <h1>Algorithms &amp; complexity</h1>
+  <p>An <strong>algorithm</strong> is a step-by-step method for solving a problem. The same problem can
+  often be solved by several algorithms, and part of computer science is comparing them.</p>
+  <h2>Searching</h2>
+  <p>A <strong>linear search</strong> checks each item until it finds the target. A <strong>binary
+  search</strong> works only on sorted data but is far faster: it halves the search range each step.</p>
+  <h2>Sorting</h2>
+  <p>Sorting puts items in order. Simple methods like <em>bubble sort</em> are easy to understand;
+  methods like <em>merge sort</em> and <em>quicksort</em> are faster on large lists.</p>
+  <h2>Big-O notation</h2>
+  <p>We measure an algorithm by how its work grows as the input grows. This is written with
+  <strong>Big-O notation</strong>:</p>
+  <ul>
+    <li><code>O(1)</code> — constant: the same work no matter the size.</li>
+    <li><code>O(n)</code> — linear: work grows in step with the input.</li>
+    <li><code>O(log n)</code> — logarithmic: work grows very slowly (binary search).</li>
+    <li><code>O(n²)</code> — quadratic: work grows steeply (many simple sorts).</li>
+  </ul>
+  <div class="note">Big-O ignores exact timings and focuses on the <strong>shape</strong> of the growth —
+  that is what decides how an algorithm copes when the data gets large.</div>
+<div class="related"><h3>Keep learning</h3><a href="/study/bs-data.html">Data structures →</a><a href="/study/bs-systems.html">Operating systems →</a><a href="/study/bs-glossary.html">Glossary →</a></div><div class="pager"><a href="/study/bs-data.html">← Data structures</a><a href="/study/bs-systems.html">Operating systems →</a></div>
+</main>
+<footer>
+  <div class="foot">
+    <span>ByteSchool — a free computer science study guide for students and beginners.</span>
+    <span><a href="/">Home</a> · <a href="/study/bs-foundations.html">Foundations</a> · <a href="/study/bs-data.html">Data Structures</a> · <a href="/study/bs-algorithms.html">Algorithms</a> · <a href="/study/bs-systems.html">Systems</a> · <a href="/study/bs-web.html">The Web</a> · <a href="/study/bs-python.html">Python</a> · <a href="/study/bs-glossary.html">Glossary</a></span>
+  </div>
+</footer>
+</body>
+</html>

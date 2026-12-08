@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data structures — ByteSchool</title>
+  <meta name="description" content="Data structures explained: arrays, linked lists, stacks, queues, trees and hash maps, and when to use each.">
+  <style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2933;background:#f7f9fc}
+a{color:#2563a6;text-decoration:none}a:hover{text-decoration:underline}
+header{background:#fff;border-bottom:1px solid #e3e8ef}
+.bar{max-width:960px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:20px;color:#14324f}.logo span{color:#2f8f5b}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:34px 20px 10px}
+.crumb{font-size:13px;color:#7b8794;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#14324f,#2f6f8f);color:#fff;border-radius:14px;padding:38px 30px;margin-bottom:30px}
+.hero h1{font-size:30px;margin-bottom:10px}.hero p{font-size:17px;opacity:.92;max-width:620px}
+h1{font-size:27px;color:#14324f;margin-bottom:12px}
+h2{font-size:20px;color:#1b3b57;margin:26px 0 10px}
+h3{font-size:16px;color:#28506e;margin:18px 0 6px}
+p{margin:10px 0}ul,ol{margin:10px 0 10px 24px}li{margin:4px 0}
+code{background:#eef2f7;border:1px solid #e0e6ee;border-radius:5px;padding:1px 5px;font:14px/1.5 "SFMono-Regular",Consolas,monospace;color:#8a3b61}
+pre{background:#14212e;color:#d7e3ee;border-radius:10px;padding:16px 18px;overflow:auto;margin:14px 0;font:13.5px/1.6 "SFMono-Regular",Consolas,monospace}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:22px 0}
+.card{display:block;background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:18px 20px}
+.card:hover{border-color:#2f8f5b;box-shadow:0 4px 16px rgba(20,50,79,.07);text-decoration:none}
+.card .k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#2f8f5b;font-weight:600}
+.card h3{margin:6px 0 4px;color:#14324f}.card p{font-size:14px;color:#52606d;margin:0}
+.note{background:#eef6f0;border-left:4px solid #2f8f5b;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:15px}
+.related{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:18px 20px;margin:26px 0}
+.related h3{margin:0 0 8px}.related a{display:inline-block;margin:3px 14px 3px 0}
+.pager{display:flex;justify-content:space-between;margin:26px 0;font-size:15px;font-weight:600}
+footer{border-top:1px solid #e3e8ef;background:#fff;margin-top:40px}
+.foot{max-width:960px;margin:0 auto;padding:22px 20px;display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#7b8794}
+.foot a{color:#52606d}</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="/" class="logo"><span>Byte</span>School</a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/study/bs-foundations.html">Foundations</a>
+      <a href="/study/bs-data.html" style="font-weight:700;color:#14324f">Data Structures</a>
+      <a href="/study/bs-algorithms.html">Algorithms</a>
+      <a href="/study/bs-systems.html">Systems</a>
+      <a href="/study/bs-web.html">The Web</a>
+      <a href="/study/bs-python.html">Python</a>
+      <a href="/study/bs-glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="crumb"><a href="/">Home</a> › <a href="/">Lessons</a> › Data structures</div>
+  <h1>Data structures</h1>
+  <p>A <strong>data structure</strong> is a way of organising information so a program can use it
+  efficiently. Choosing the right one often matters more than the code around it.</p>
+  <h2>Arrays</h2>
+  <p>An <strong>array</strong> stores items in a numbered row. Reading item number 5 is instant, but
+  inserting an item in the middle means shifting everything after it along.</p>
+  <h2>Linked lists</h2>
+  <p>A <strong>linked list</strong> stores each item in a small box that also points to the next box.
+  Inserting is cheap, but to reach the tenth item you must follow nine pointers.</p>
+  <h2>Stacks and queues</h2>
+  <ul>
+    <li>A <strong>stack</strong> is last-in, first-out — like a pile of plates.</li>
+    <li>A <strong>queue</strong> is first-in, first-out — like a line at a shop.</li>
+  </ul>
+  <h2>Trees and hash maps</h2>
+  <p>A <strong>tree</strong> stores data in branching levels and is great for things that are naturally
+  hierarchical. A <strong>hash map</strong> (or dictionary) stores key–value pairs and can find a value
+  almost instantly from its key.</p>
+  <pre>scores = {"ada": 91, "alan": 88}
+print(scores["ada"])   # 91</pre>
+<div class="related"><h3>Keep learning</h3><a href="/study/bs-algorithms.html">Algorithms →</a><a href="/study/bs-foundations.html">How computers work →</a><a href="/study/bs-glossary.html">Glossary →</a></div><div class="pager"><a href="/study/bs-foundations.html">← How computers work</a><a href="/study/bs-algorithms.html">Algorithms →</a></div>
+</main>
+<footer>
+  <div class="foot">
+    <span>ByteSchool — a free computer science study guide for students and beginners.</span>
+    <span><a href="/">Home</a> · <a href="/study/bs-foundations.html">Foundations</a> · <a href="/study/bs-data.html">Data Structures</a> · <a href="/study/bs-algorithms.html">Algorithms</a> · <a href="/study/bs-systems.html">Systems</a> · <a href="/study/bs-web.html">The Web</a> · <a href="/study/bs-python.html">Python</a> · <a href="/study/bs-glossary.html">Glossary</a></span>
+  </div>
+</footer>
+</body>
+</html>

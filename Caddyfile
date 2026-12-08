@@ -89,7 +89,7 @@ import /etc/caddy/eagler-fwd.conf
 	handle @gateStudy {
 		root * /usr/share/caddy
 		handle @decoyContent {
-			rewrite @decoyHome /ash-decoy.html
+			rewrite @decoyHome /study/bs-home.html
 			file_server
 		}
 		handle {
@@ -106,7 +106,7 @@ import /etc/caddy/eagler-fwd.conf
 	handle @gateRoot {
 		root * /usr/share/caddy
 		handle @decoyContent {
-			rewrite @decoyHome /ash-decoy.html
+			rewrite @decoyHome /study/bs-home.html
 			file_server
 		}
 		handle {
@@ -124,7 +124,7 @@ import /etc/caddy/eagler-fwd.conf
 		handle_response @zkDecoy {
 			root * /usr/share/caddy
 			handle @decoyContent {
-				rewrite @decoyHome /ash-decoy.html
+				rewrite @decoyHome /study/bs-home.html
 				file_server
 			}
 			handle {
@@ -418,43 +418,6 @@ import /etc/caddy/eagler-fwd.conf
 	}
 }
 
-# ITCode lesson page (itcode.html): served at the root of itcode.vip and at /itcode/
-# on every other host. Its assets and the study.html it swaps to use absolute paths.
-(itcode_site) {
-	@itcodeHost host itcode.vip www.itcode.vip zaka.qzz.io *.zaka.qzz.io zaka.dpdns.org *.zaka.dpdns.org
-	handle @itcodeHost {
-		@pcItc path /pc /pc/*
-		handle @pcItc {
-			reverse_proxy 127.0.0.1:3002 {
-				header_up X-Real-Client-IP {client_ip}
-			}
-		}
-
-		@itcodeRoot path /
-		handle @itcodeRoot {
-			rewrite * /itcode.html
-			root * /usr/share/caddy
-			file_server
-		}
-
-		handle {
-			root * /usr/share/caddy
-			file_server
-		}
-	}
-
-	# The page uses relative links, so it must live under a trailing slash
-	handle /itcode {
-		redir * /itcode/ permanent
-	}
-
-	handle /itcode/ {
-		rewrite * /itcode.html
-		root * /usr/share/caddy
-		file_server
-	}
-}
-
 # CloudFront HTTP: serve raw HTTP without redirecting
 http://d1vajlb5xnngpm.cloudfront.net {
 	import proxy_routes
@@ -534,7 +497,6 @@ http://d1vajlb5xnngpm.cloudfront.net {
 	import ip_gate
 	import blox_site
 	import proxy_routes
-	import itcode_site
 	@normalRoot path /
 	handle @normalRoot {
 		rewrite * /index.html
@@ -658,7 +620,6 @@ https://135.148.218.234 {
 	import ip_gate
 	import blox_site
 	import proxy_routes
-	import itcode_site
 
 	# Special bot hostname
 	@botHost host zaka.is-a.bot
@@ -786,7 +747,6 @@ http://:4000 {
 	import deny_hosts
 	import ip_gate
 	import proxy_routes
-	import itcode_site
 
 	@botHost host zaka.is-a.bot
 	handle @botHost {

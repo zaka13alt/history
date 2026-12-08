@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Getting started with Python — ByteSchool</title>
+  <meta name="description" content="Getting started with Python: variables, if-statements, loops and functions, with short beginner examples.">
+  <style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2933;background:#f7f9fc}
+a{color:#2563a6;text-decoration:none}a:hover{text-decoration:underline}
+header{background:#fff;border-bottom:1px solid #e3e8ef}
+.bar{max-width:960px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:20px;color:#14324f}.logo span{color:#2f8f5b}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:34px 20px 10px}
+.crumb{font-size:13px;color:#7b8794;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#14324f,#2f6f8f);color:#fff;border-radius:14px;padding:38px 30px;margin-bottom:30px}
+.hero h1{font-size:30px;margin-bottom:10px}.hero p{font-size:17px;opacity:.92;max-width:620px}
+h1{font-size:27px;color:#14324f;margin-bottom:12px}
+h2{font-size:20px;color:#1b3b57;margin:26px 0 10px}
+h3{font-size:16px;color:#28506e;margin:18px 0 6px}
+p{margin:10px 0}ul,ol{margin:10px 0 10px 24px}li{margin:4px 0}
+code{background:#eef2f7;border:1px solid #e0e6ee;border-radius:5px;padding:1px 5px;font:14px/1.5 "SFMono-Regular",Consolas,monospace;color:#8a3b61}
+pre{background:#14212e;color:#d7e3ee;border-radius:10px;padding:16px 18px;overflow:auto;margin:14px 0;font:13.5px/1.6 "SFMono-Regular",Consolas,monospace}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:22px 0}
+.card{display:block;background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:18px 20px}
+.card:hover{border-color:#2f8f5b;box-shadow:0 4px 16px rgba(20,50,79,.07);text-decoration:none}
+.card .k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#2f8f5b;font-weight:600}
+.card h3{margin:6px 0 4px;color:#14324f}.card p{font-size:14px;color:#52606d;margin:0}
+.note{background:#eef6f0;border-left:4px solid #2f8f5b;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:15px}
+.related{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:18px 20px;margin:26px 0}
+.related h3{margin:0 0 8px}.related a{display:inline-block;margin:3px 14px 3px 0}
+.pager{display:flex;justify-content:space-between;margin:26px 0;font-size:15px;font-weight:600}
+footer{border-top:1px solid #e3e8ef;background:#fff;margin-top:40px}
+.foot{max-width:960px;margin:0 auto;padding:22px 20px;display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#7b8794}
+.foot a{color:#52606d}</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="/" class="logo"><span>Byte</span>School</a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/study/bs-foundations.html">Foundations</a>
+      <a href="/study/bs-data.html">Data Structures</a>
+      <a href="/study/bs-algorithms.html">Algorithms</a>
+      <a href="/study/bs-systems.html">Systems</a>
+      <a href="/study/bs-web.html">The Web</a>
+      <a href="/study/bs-python.html" style="font-weight:700;color:#14324f">Python</a>
+      <a href="/study/bs-glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="crumb"><a href="/">Home</a> › <a href="/">Lessons</a> › Getting started with Python</div>
+  <h1>Getting started with Python</h1>
+  <p><strong>Python</strong> is a popular first language because it reads almost like plain English.
+  Here are the ideas you meet in your first few lessons.</p>
+  <h2>Variables</h2>
+  <pre>name = "Sam"
+age = 15
+print("Hello,", name)</pre>
+  <h2>Making decisions</h2>
+  <pre>if age >= 13:
+    print("teenager")
+else:
+    print("not yet")</pre>
+  <h2>Loops</h2>
+  <p>A <strong>loop</strong> repeats work so you don't have to write it out many times.</p>
+  <pre>for i in range(1, 4):
+    print(i)        # 1, 2, 3</pre>
+  <h2>Functions</h2>
+  <p>A <strong>function</strong> is a named block of code you can reuse.</p>
+  <pre>def square(x):
+    return x * x
+
+print(square(5))    # 25</pre>
+  <div class="note">The best way to learn is to type small programs yourself and change them to see
+  what happens. Mistakes are part of how everyone learns to program.</div>
+<div class="related"><h3>Keep learning</h3><a href="/study/bs-data.html">Data structures →</a><a href="/study/bs-algorithms.html">Algorithms →</a><a href="/study/bs-glossary.html">Glossary →</a></div><div class="pager"><a href="/study/bs-web.html">← How the web works</a><a href="/study/bs-glossary.html">Glossary →</a></div>
+</main>
+<footer>
+  <div class="foot">
+    <span>ByteSchool — a free computer science study guide for students and beginners.</span>
+    <span><a href="/">Home</a> · <a href="/study/bs-foundations.html">Foundations</a> · <a href="/study/bs-data.html">Data Structures</a> · <a href="/study/bs-algorithms.html">Algorithms</a> · <a href="/study/bs-systems.html">Systems</a> · <a href="/study/bs-web.html">The Web</a> · <a href="/study/bs-python.html">Python</a> · <a href="/study/bs-glossary.html">Glossary</a></span>
+  </div>
+</footer>
+</body>
+</html>
