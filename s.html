@@ -476,7 +476,8 @@
     return i;
   }
   var engKey = "zkeng";
-  var ENGINE = localStorage.getItem(engKey) || "v2";
+  var ENGINE = localStorage.getItem(engKey) || "v3";
+  if (ENGINE === "v2") ENGINE = "v3";
   var ZKCODEC = {
     encode: function (s) { if (!s) return s; var b = new TextEncoder().encode(s), k = [122, 107, 51, 57, 49, 51, 120, 111, 114], o = ""; for (var i = 0; i < b.length; i++) { var v = b[i] ^ k[i % k.length]; o += (v >> 4).toString(16) + (v & 15).toString(16); } return o; },
     decode: function (s) { if (!s) return s; var k = [122, 107, 51, 57, 49, 51, 120, 111, 114]; function hx(str) { var n = str.length >> 1, b = new Uint8Array(n); for (var i = 0; i < n; i++) { b[i] = parseInt(str.substr(i * 2, 2), 16) ^ k[i % k.length]; } try { return new TextDecoder().decode(b); } catch (e) { return str; } } function hl(str) { var h = 0; while (h < str.length && "0123456789abcdefABCDEF".indexOf(str.charAt(h)) >= 0) h++; return h - (h % 2); } var h = hl(s), out = hx(s.slice(0, h)), rest = s.slice(h); if (rest.charAt(0) === "#") { var hh = hl(rest.slice(1)); if (hh > 0) return out + "#" + hx(rest.substr(1, hh)) + rest.slice(1 + hh); } return out + rest; }
@@ -1044,7 +1045,7 @@
       engLbl.innerHTML = '<div class="wbq5w irf6u">khdyx</div><div class="h8k83">swap v3/v1 if a site won\u2019t load</div>';
       var ENG = document.createElement("select");
       ENG.className = "ktqkv irf6u";
-      [{ v: "v2", n: "g2" }, { v: "v1", n: "g1" }].forEach(function(g) {
+      [{ v: "v3", n: "g3" }, { v: "v1", n: "g1" }].forEach(function(g) {
         var w = document.createElement("option");
         w.className = "irf6u";
         w.value = g.v;
