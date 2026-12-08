@@ -257,6 +257,23 @@ import /etc/caddy/eagler-fwd.conf
 		}
 	}
 
+	handle /anilist {
+		rewrite * /
+		reverse_proxy https://graphql.anilist.co {
+			header_up Host graphql.anilist.co
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+
+	handle /acover/* {
+		uri strip_prefix /acover
+		reverse_proxy https://s4.anilist.co {
+			header_up Host s4.anilist.co
+			header_up -Cookie
+		}
+	}
+
 	# Let static.html discover config (w.json / base.json) from any origin.
 	@corsConfig path */w.json */base.json
 	header @corsConfig Access-Control-Allow-Origin "*"

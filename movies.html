@@ -18,11 +18,11 @@
   }
   header {
     position:sticky; top:0; z-index:5; background:rgba(10,10,11,.9); backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line); padding:14px 20px; display:flex; align-items:center; gap:14px;
+    border-bottom:1px solid var(--line); padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
   }
   .logo { font-weight:800; letter-spacing:.5px; font-size:1.05rem; }
   .logo span { color:var(--faint); }
-  .search { flex:1; max-width:560px; margin:0 auto; position:relative; }
+  .search { flex:1; max-width:560px; margin:0 auto; position:relative; min-width:220px; }
   .search input {
     width:100%; border:1px solid var(--line); background:var(--panel); color:var(--text);
     padding:11px 14px 11px 40px; border-radius:11px; font-size:.95rem; outline:none; transition:border .15s, background .15s;
@@ -47,8 +47,24 @@
   .state b { display:block; color:var(--text); font-size:1.1rem; margin-bottom:6px; }
   .spin { width:26px; height:26px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:sp .7s linear infinite; margin:60px auto; }
   @keyframes sp { to { transform:rotate(360deg); } }
-  #overlay { position:fixed; inset:0; z-index:50; background:#000; display:none; }
+  #overlay { position:fixed; inset:0; z-index:60; background:#000; display:none; }
   #overlay iframe { width:100%; height:100%; border:0; display:block; }
+  #modal { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.72); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; }
+  .sheet { width:100%; max-width:680px; max-height:86vh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .sheet .top { display:flex; gap:16px; }
+  .sheet .cover { width:104px; aspect-ratio:2/3; border-radius:10px; background:#1d1d21 center/cover no-repeat; flex-shrink:0; }
+  .sheet h2 { margin:2px 0 4px; font-size:1.15rem; }
+  .sheet .sub { color:var(--dim); font-size:.82rem; }
+  .sheet .x { margin-left:auto; border:0; background:transparent; color:var(--dim); font-size:1.4rem; cursor:pointer; width:34px; height:34px; border-radius:9px; }
+  .sheet .x:hover { background:var(--hover); color:var(--text); }
+  .row { display:flex; align-items:center; gap:10px; margin:18px 0 10px; flex-wrap:wrap; }
+  .row label { font-size:.74rem; text-transform:uppercase; letter-spacing:.5px; color:var(--dim); font-weight:700; }
+  select, .numin { background:var(--tile); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:8px 10px; font-size:.88rem; outline:none; }
+  .eps { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px; margin-top:6px; }
+  .ep { border:1px solid var(--line); background:var(--tile); color:var(--text); border-radius:9px; padding:9px 6px; font-size:.82rem; cursor:pointer; text-align:center; transition:background .14s, border-color .14s; }
+  .ep:hover { background:var(--hover); border-color:rgba(255,255,255,.22); }
+  .ep small { display:block; color:var(--dim); font-size:.66rem; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .playbtn { border:0; background:var(--accent); color:#111; font-weight:700; padding:10px 16px; border-radius:10px; cursor:pointer; font-size:.9rem; }
 </style>
 </head>
 <body>
@@ -56,11 +72,12 @@
     <div class="logo">m0vies<span>.</span></div>
     <div class="search">
       <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.3 14l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
-      <input id="q" type="text" placeholder="search movies &amp; shows&#8230;" autocomplete="off" spellcheck="false">
+      <input id="q" type="text" placeholder="search movies, shows &amp; anime&#8230;" autocomplete="off" spellcheck="false">
     </div>
     <div class="tabs">
       <button class="tab on" data-type="movie">Movies</button>
       <button class="tab" data-type="tv">Shows</button>
+      <button class="tab" data-type="anime">Anime</button>
     </div>
   </header>
   <main>
@@ -68,104 +85,174 @@
     <div class="grid" id="grid"></div>
     <div id="status"></div>
   </main>
+  <div id="modal"><div class="sheet" id="sheet"></div></div>
   <div id="overlay"></div>
 <script>
 (function () {
   "use strict";
-  var TMDB = "/tmdb/3";
-  var IMG = "/timg/t/p/w342";
+  var TMDB = "/tmdb/3", IMG = "/timg/t/p/w342", ANILIST = "/anilist";
   var grid = document.getElementById("grid");
   var statusEl = document.getElementById("status");
   var headingEl = document.getElementById("heading");
   var qEl = document.getElementById("q");
   var overlay = document.getElementById("overlay");
-  var type = "movie";
-  var seq = 0;
+  var modal = document.getElementById("modal");
+  var sheet = document.getElementById("sheet");
+  var type = "movie", seq = 0;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function spin() { grid.innerHTML = ""; statusEl.innerHTML = '<div class="spin"></div>'; }
   function state(title, sub) { grid.innerHTML = ""; statusEl.innerHTML = '<div class="state"><b>' + esc(title) + "</b>" + esc(sub || "") + "</div>"; }
+  function getJSON(url, opts) { return fetch(url, Object.assign({ credentials: "omit" }, opts || {})).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }); }
 
-  function open(item) {
-    var name = item.title || item.name || "";
-    var u = "/m.html?type=" + type + "&id=" + item.id + (type === "tv" ? "&s=1&e=1" : "") + "&title=" + encodeURIComponent(name);
+  function play(u) {
     var fr = document.createElement("iframe");
     fr.setAttribute("allow", "autoplay; fullscreen; picture-in-picture; encrypted-media");
     fr.setAttribute("allowfullscreen", "");
     fr.src = u;
-    overlay.innerHTML = "";
-    overlay.appendChild(fr);
-    overlay.style.display = "block";
+    overlay.innerHTML = ""; overlay.appendChild(fr); overlay.style.display = "block";
   }
   function closeOverlay() { overlay.style.display = "none"; overlay.innerHTML = ""; }
+  function closeModal() { modal.style.display = "none"; sheet.innerHTML = ""; }
   window.addEventListener("message", function (ev) { if (ev.data && ev.data.zk === "m-close") closeOverlay(); });
-  window.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeOverlay(); });
+  window.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { if (overlay.style.display === "block") closeOverlay(); else if (modal.style.display === "flex") closeModal(); } });
+  modal.addEventListener("click", function (ev) { if (ev.target === modal) closeModal(); });
 
+  // ---- detail sheets --------------------------------------------------------
+  function openModal(headHTML) {
+    sheet.innerHTML = headHTML + '<div id="picker"></div>';
+    sheet.querySelector(".x").onclick = closeModal;
+    modal.style.display = "flex";
+  }
+  function headFor(item) {
+    var cover = item.poster ? ' style="background-image:url(' + esc(item.poster) + ')"' : "";
+    return '<div class="top"><div class="cover"' + cover + '></div>' +
+      '<div style="flex:1;min-width:0"><h2>' + esc(item.title) + '</h2><div class="sub">' + esc(item.sub || "") + '</div></div>' +
+      '<button class="x" title="close">&times;</button></div>';
+  }
+
+  function openTV(item) {
+    openModal(headFor(item));
+    var picker = sheet.querySelector("#picker");
+    picker.innerHTML = '<div class="spin"></div>';
+    getJSON(TMDB + "/tv/" + item.id + "?language=en-US").then(function (d) {
+      var seasons = (d.seasons || []).filter(function (s) { return s.season_number > 0 && s.episode_count > 0; });
+      if (!seasons.length && d.number_of_seasons) { for (var i = 1; i <= d.number_of_seasons; i++) seasons.push({ season_number: i, name: "Season " + i }); }
+      if (!seasons.length) seasons = [{ season_number: 1, name: "Season 1" }];
+      var sel = '<div class="row"><label>Season</label><select id="season">' + seasons.map(function (s) { return '<option value="' + s.season_number + '">' + esc(s.name || ("Season " + s.season_number)) + "</option>"; }).join("") + "</select></div><div class=\"eps\" id=\"eps\"></div>";
+      picker.innerHTML = sel;
+      var seasonSel = picker.querySelector("#season");
+      function loadSeason() {
+        var s = seasonSel.value;
+        var epsEl = picker.querySelector("#eps");
+        epsEl.innerHTML = '<div class="spin"></div>';
+        getJSON(TMDB + "/tv/" + item.id + "/season/" + s + "?language=en-US").then(function (sd) {
+          var eps = sd.episodes || [];
+          if (!eps.length) { epsEl.innerHTML = '<div class="state">No episodes listed.</div>'; return; }
+          epsEl.innerHTML = "";
+          eps.forEach(function (e) {
+            var b = document.createElement("button");
+            b.className = "ep";
+            b.innerHTML = "E" + e.episode_number + "<small>" + esc(e.name || "") + "</small>";
+            b.onclick = function () { closeModal(); play("/m.html?type=tv&id=" + item.id + "&s=" + s + "&e=" + e.episode_number + "&title=" + encodeURIComponent(item.title + " S" + s + "E" + e.episode_number)); };
+            epsEl.appendChild(b);
+          });
+        }).catch(function () { epsEl.innerHTML = '<div class="state">Could not load episodes.</div>'; });
+      }
+      seasonSel.onchange = loadSeason;
+      loadSeason();
+    }).catch(function () { picker.innerHTML = '<div class="state">Could not load seasons.</div>'; });
+  }
+
+  function openAnime(item) {
+    openModal(headFor(item));
+    var picker = sheet.querySelector("#picker");
+    var n = item.episodes || 0;
+    if (n && n > 0) {
+      var html = '<div class="row"><label>Episodes</label></div><div class="eps">';
+      for (var i = 1; i <= n; i++) html += '<button class="ep" data-ep="' + i + '">E' + i + "</button>";
+      html += "</div>";
+      picker.innerHTML = html;
+      [].forEach.call(picker.querySelectorAll(".ep"), function (b) {
+        b.onclick = function () { var ep = b.getAttribute("data-ep"); closeModal(); play("/m.html?type=anime&id=" + item.id + "&ep=" + ep + "&title=" + encodeURIComponent(item.title + " EP" + ep)); };
+      });
+    } else {
+      picker.innerHTML = '<div class="row"><label>Episode</label><input class="numin" id="epnum" type="number" min="1" value="1" style="width:90px"><button class="playbtn" id="epgo">Play</button></div><div class="sub">Episode count unknown for this title — type the one you want.</div>';
+      picker.querySelector("#epgo").onclick = function () { var ep = Math.max(1, parseInt(picker.querySelector("#epnum").value, 10) || 1); closeModal(); play("/m.html?type=anime&id=" + item.id + "&ep=" + ep + "&title=" + encodeURIComponent(item.title + " EP" + ep)); };
+    }
+  }
+
+  function openItem(item) {
+    if (type === "movie") { play("/m.html?type=movie&id=" + item.id + "&title=" + encodeURIComponent(item.title)); }
+    else if (type === "tv") { openTV(item); }
+    else { openAnime(item); }
+  }
+
+  // ---- grid -----------------------------------------------------------------
   function render(items) {
     statusEl.innerHTML = "";
     if (!items || !items.length) { state("No results", "Try another title."); return; }
     grid.innerHTML = "";
     var frag = document.createDocumentFragment();
     items.forEach(function (it) {
-      if (type === "movie" && it.media_type && it.media_type !== "movie") return;
-      var name = it.title || it.name || "";
-      if (!name) return;
-      var date = it.release_date || it.first_air_date || "";
+      if (!it.title) return;
       var card = document.createElement("div");
       card.className = "card";
-      var posterInner = it.poster_path
-        ? '<span class="poster" style="background-image:url(' + IMG + esc(it.poster_path) + ')"></span>'
-        : '<span class="poster"><span class="ph">' + esc(name) + "</span></span>";
-      card.innerHTML = posterInner + '<div class="meta"><div class="t">' + esc(name) + '</div><div class="y">' + esc(date ? date.slice(0, 4) : "") + "</div></div>";
-      card.onclick = function () { open(it); };
+      var posterInner = it.poster
+        ? '<span class="poster" style="background-image:url(' + esc(it.poster) + ')"></span>'
+        : '<span class="poster"><span class="ph">' + esc(it.title) + "</span></span>";
+      card.innerHTML = posterInner + '<div class="meta"><div class="t">' + esc(it.title) + '</div><div class="y">' + esc(it.year || "") + "</div></div>";
+      card.onclick = function () { openItem(it); };
       frag.appendChild(card);
     });
     grid.appendChild(frag);
   }
 
-  function get(url) {
-    return fetch(url, { credentials: "omit" }).then(function (r) {
-      if (!r.ok) throw new Error("http " + r.status);
-      return r.json();
+  function mapTmdb(r) {
+    return (r || []).filter(function (x) { return (x.title || x.name) && (!x.media_type || x.media_type === (type === "tv" ? "tv" : "movie")); }).map(function (x) {
+      var d = x.release_date || x.first_air_date || "";
+      return { id: x.id, title: x.title || x.name, year: d ? d.slice(0, 4) : "", poster: x.poster_path ? IMG + x.poster_path : "", sub: (x.name || x.title) + (d ? " · " + d.slice(0, 4) : "") };
+    });
+  }
+  function mapAnilist(m) {
+    return (m || []).map(function (x) {
+      var t = (x.title && (x.title.english || x.title.romaji)) || "";
+      var cov = x.coverImage && x.coverImage.large ? x.coverImage.large.replace(/^https?:\/\/s4\.anilist\.co/, "/acover") : "";
+      return { id: x.id, title: t, year: x.seasonYear || "", poster: cov, episodes: x.episodes || 0, sub: (x.format || "ANIME") + (x.seasonYear ? " · " + x.seasonYear : "") + (x.episodes ? " · " + x.episodes + " ep" : "") };
     });
   }
 
-  function loadDefault() {
-    var my = ++seq;
-    headingEl.textContent = type === "tv" ? "Popular shows" : "Popular movies";
-    spin();
-    get(TMDB + "/" + (type === "tv" ? "tv" : "movie") + "/popular?language=en-US&page=1")
-      .then(function (d) { if (my === seq) render(d.results); })
-      .catch(function () { if (my === seq) state("Can’t reach the catalog", "The movie service may be unavailable right now."); });
+  function anilistQuery(term) {
+    var q = "query($s:String,$sort:[MediaSort]){Page(perPage:30){media(search:$s,type:ANIME,sort:$sort){id title{english romaji} episodes format seasonYear coverImage{large}}}}";
+    var variables = term ? { s: term, sort: ["SEARCH_MATCH"] } : { s: null, sort: ["TRENDING_DESC"] };
+    return getJSON(ANILIST, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q, variables: variables }) }).then(function (d) { return mapAnilist(d.data.Page.media); });
   }
 
-  function search(term) {
+  function load(term) {
     var my = ++seq;
-    headingEl.textContent = 'Results for “' + term + '”';
     spin();
-    get(TMDB + "/search/" + (type === "tv" ? "tv" : "movie") + "?language=en-US&include_adult=false&page=1&query=" + encodeURIComponent(term))
-      .then(function (d) { if (my === seq) render(d.results); })
-      .catch(function () { if (my === seq) state("Search failed", "The movie service may be unavailable right now."); });
+    var p, label;
+    if (type === "anime") { label = term ? 'Anime — “' + term + '”' : "Trending anime"; p = anilistQuery(term); }
+    else {
+      var kind = type === "tv" ? "tv" : "movie";
+      if (term) { label = 'Results for “' + term + '”'; p = getJSON(TMDB + "/search/" + kind + "?language=en-US&include_adult=false&page=1&query=" + encodeURIComponent(term)).then(function (d) { return mapTmdb(d.results); }); }
+      else { label = type === "tv" ? "Popular shows" : "Popular movies"; p = getJSON(TMDB + "/" + kind + "/popular?language=en-US&page=1").then(function (d) { return mapTmdb(d.results); }); }
+    }
+    headingEl.textContent = label;
+    p.then(function (items) { if (my === seq) render(items); }).catch(function () { if (my === seq) state("Can’t reach the catalog", "That service may be unavailable right now."); });
   }
 
   var t;
-  qEl.addEventListener("input", function () {
-    clearTimeout(t);
-    var v = qEl.value.trim();
-    t = setTimeout(function () { if (v) search(v); else loadDefault(); }, 320);
-  });
-
+  qEl.addEventListener("input", function () { clearTimeout(t); var v = qEl.value.trim(); t = setTimeout(function () { load(v); }, 340); });
   [].forEach.call(document.querySelectorAll(".tab"), function (b) {
     b.onclick = function () {
       [].forEach.call(document.querySelectorAll(".tab"), function (x) { x.classList.remove("on"); });
-      b.classList.add("on");
-      type = b.getAttribute("data-type");
-      var v = qEl.value.trim();
-      if (v) search(v); else loadDefault();
+      b.classList.add("on"); type = b.getAttribute("data-type");
+      load(qEl.value.trim());
     };
   });
 
-  loadDefault();
+  load("");
 })();
 </script>
 </body>
