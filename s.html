@@ -416,6 +416,7 @@
   var j = localStorage.getItem(ne) || fe;
   var x = localStorage.getItem(ae) || te;
   var B = localStorage.getItem(ie) || ve;
+  if (localStorage.getItem(ie + "9") !== "1") { B = ve; localStorage.setItem(ie, ve); localStorage.setItem(ie + "9", "1"); }
   if (x.indexOf("{q}") < 0) x = te;
   if (localStorage.getItem(SC) === "true") {
     window.addEventListener("beforeunload", function(ev) {
