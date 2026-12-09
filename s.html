@@ -259,15 +259,6 @@
 <script src="/stuff/loz2PSkv/C22VhTU9.js"></script>
 <script src="/blox/webblox-launch.js"></script>
 <script>
-// zaka new-window guard (shared by study.html, static-zaka/*.html, frame/frame.html).
-//
-// Proxy iframes are sandboxed WITHOUT allow-popups, so the browser can never open
-// a real tab/window from proxied content (that loads/leaks the real URL). This
-// controller plugin turns every "new window" intent inside a frame -- target=_blank
-// links, ctrl/cmd/shift/middle clicks, window.open -- into a call to onOpen(realUrl),
-// which the page uses to open the URL proxied (e.g. as a new zaka tab).
-//
-// Usage: var p = zakaNewWindowPlugin(function (url) { ... }); if (p) plugins.push(p);
 (function () {
     "use strict";
 
@@ -276,7 +267,6 @@
         var l = n.toLowerCase();
         if (!n || l === "_self" || l === "_parent" || l === "_top" || l === "_unfencedtop") return false;
         if (l === "_blank" || l === "_new") return true;
-        // A named target only stays in-page if a frame with that name exists.
         try {
             var q = n.replace(/"/g, '\\"');
             return !doc.querySelector('iframe[name="' + q + '"],frame[name="' + q + '"]');
@@ -295,11 +285,6 @@
         }
     }
 
-    // window.open() used to return null, which breaks the very common
-    //   var w = window.open("", "_blank"); w.location = url;
-    // pattern (and makes sites think popups are blocked). Return a stand-in window
-    // whose location assignment opens the zaka tab. Any "...__location" key is
-    // treated as location too, since the proxy's JS rewriter renames it.
     function fakeWindow(ctx, onOpen, initial) {
         var current = initial || "about:blank", opened = false, closed = false;
         function go(u) {
@@ -333,7 +318,6 @@
         if (!doc) return;
 
         function linkOf(e) {
-            // Use the full event path so links inside shadow DOM are found too.
             var path = e.composedPath ? e.composedPath() : [e.target];
             for (var i = 0; i < path.length; i++) {
                 var el = path[i];
@@ -341,11 +325,6 @@
             }
             return null;
         }
-        // Capture phase on the window: apps (e.g. Discord) handle link clicks themselves and
-        // may stopPropagation, so a bubbling document listener never saw the click and the
-        // sandbox silently blocked the new window. Decide after the page's handlers have run:
-        // if none of them handled it (preventDefault), open the zaka tab; if one did (say via
-        // window.open, which is hooked below), leave it alone so nothing opens twice.
         function onClick(e) {
             if (e.button !== 0 && e.button !== 1) return;
             var a = linkOf(e);
@@ -360,7 +339,6 @@
         w.addEventListener("click", onClick, true);
         w.addEventListener("auxclick", onClick, true);
 
-        // a.click() on a link that isn't in the page never reaches any listener.
         try {
             var proto = w.HTMLElement.prototype, nativeClick = proto.click;
             proto.click = function () {
@@ -373,8 +351,6 @@
             };
         } catch (e) {}
 
-        // Forms that submit into a new window are blocked by the sandbox; at least
-        // don't let them fail silently for GET forms.
         doc.addEventListener("submit", function (e) {
             var f = e.target;
             if (e.defaultPrevented || !f || !opensNewWindow(doc, f.getAttribute("target"))) return;
@@ -391,12 +367,9 @@
 
         var origOpen = w.open;
         var zakaOpen = function (url, name, features) {
-            // An empty or missing name means a new window to the browser (url-opener.com
-            // calls window.open(url, "")), same as "_blank".
             if (!opensNewWindow(doc, name == null || String(name) === "" ? "_blank" : name)) return origOpen.apply(this, arguments);
             var blank = url == null || url === "" || /^\s*about:blank\s*$/i.test(String(url));
             var win = fakeWindow(ctx, onOpen, blank ? null : resolve(ctx, url));
-            // Like a real browser: noopener/noreferrer opens get no window handle back.
             return /(^|,)\s*no(opener|referrer)\s*(=\s*(yes|1|true)\s*)?(,|$)/i.test(String(features || "")) ? null : win;
         };
         try {
