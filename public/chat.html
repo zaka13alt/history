@@ -146,15 +146,18 @@
   <div class="auth-wrap" id="auth">
     <div class="auth-card">
       <h1>zaka chat</h1>
-      <p>Log in or create an account to join.</p>
-      <label>Username</label>
-      <input class="fld" id="auth-user" maxlength="24" placeholder="username" autocomplete="username">
-      <label>Password</label>
-      <input class="fld" id="auth-pass" type="password" maxlength="128" placeholder="password" autocomplete="current-password">
+      <p>Chat uses your Zaka account.</p>
+      <button class="btn" id="btn-account">Sign in with your Zaka account</button>
       <div class="auth-err" id="auth-err"></div>
-      <div class="auth-row">
-        <button class="btn" id="btn-login">Log in</button>
-        <button class="btn ghost" id="btn-signup">Create account</button>
+      <div id="auth-form" style="display:none">
+        <label>Username</label>
+        <input class="fld" id="auth-user" maxlength="24" placeholder="username" autocomplete="username">
+        <label>Password</label>
+        <input class="fld" id="auth-pass" type="password" maxlength="128" placeholder="password" autocomplete="current-password">
+        <div class="auth-row">
+          <button class="btn" id="btn-login">Log in</button>
+          <button class="btn ghost" id="btn-signup">Create account</button>
+        </div>
       </div>
     </div>
   </div>
@@ -253,6 +256,29 @@
     btnLogin.onclick = function () { doAuth("/chat/login"); };
     btnSignup.onclick = function () { doAuth("/chat/signup"); };
     authPass.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doAuth("/chat/login"); } });
+
+    $("btn-account").onclick = function () {
+      if (window.parent && window.parent !== window) { try { window.parent.postMessage({ zaka: "open-account" }, "*"); } catch (e) {} }
+      else { location.href = "/account.html"; }
+    };
+
+    window.addEventListener("storage", function (e) {
+      if (e && e.key && e.key !== "zaka_chat_token" && e.key !== "zaka_chat_user") return;
+      var nt = "", nu = "";
+      try { nt = localStorage.getItem("zaka_chat_token") || ""; nu = localStorage.getItem("zaka_chat_user") || ""; } catch (_) {}
+      if (nt && nu) {
+        if (nt === token && nu === myName && ws) return;
+        token = nt; myName = nu;
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        if (ws) { try { ws.onclose = null; ws.close(); } catch (_) {} ws = null; }
+        delay = 1000; showChat(); connect();
+      } else if (token) {
+        token = ""; myName = "";
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        if (ws) { try { ws.onclose = null; ws.close(); } catch (_) {} ws = null; }
+        box.innerHTML = ""; channelsEl.innerHTML = ""; dmsEl.innerHTML = ""; showAuth();
+      }
+    });
 
     logoutBtn.onclick = function () {
       var t = token; clearAuth();
