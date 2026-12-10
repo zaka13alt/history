@@ -12,3 +12,4 @@ public/blox/engine/WebClient.wasm
 public/blox/engine/WebClient.wasm.gz
 node/tabs.json
 node/sessions.json
+public/d/
