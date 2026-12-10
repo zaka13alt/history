@@ -931,7 +931,7 @@
     };
     var a = document.createElement("iframe");
     a.className = "wo515";
-    a.setAttribute("sandbox", "allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation");
+    a.setAttribute("sandbox", "allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation allow-popups allow-popups-to-escape-sandbox");
     var s = document.createElement("div");
     s.className = "zzbzi";
     var m = document.createElement("img");
@@ -1128,7 +1128,7 @@
     N(n);
     var i = async function() {
       try {
-        n.iframe.setAttribute("sandbox", "allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation");
+        n.iframe.setAttribute("sandbox", "allow-same-origin allow-scripts allow-forms allow-modals allow-downloads allow-pointer-lock allow-storage-access-by-user-activation allow-popups allow-popups-to-escape-sandbox");
         var l = await Le(j);
         if (!n.frame || n.controller !== l) {
           n.frame = l.createFrame(n.iframe, { plugins: qe(n) });
