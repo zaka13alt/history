@@ -10,3 +10,4 @@ filesrv/node_modules/
 # webblox: huge Roblox engine binary (served from disk on the live box, else CDN fallback)
 public/blox/engine/WebClient.wasm
 public/blox/engine/WebClient.wasm.gz
+node/tabs.json

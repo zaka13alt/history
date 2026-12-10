@@ -6,6 +6,7 @@ import detect from "detect-port";
 import { createUseCounter } from "./use.js";
 import { createChat } from "./chat.js";
 import { createAuth } from "./auth.js";
+import { createTabs } from "./tabs.js";
 import { handlePasswordVerify } from "./password.js";
 
 const userConfig = JSON.parse(
@@ -127,10 +128,12 @@ function routeToEpoxy(req, socket, head) {
 const useCounter = createUseCounter();
 const auth = createAuth();
 const chat = createChat(auth);
+const tabs = createTabs(auth);
 
 const server = createServer(async (req, res) => {
   if (await handlePasswordVerify(req, res)) return;
   if (await auth.handleHttp(req, res)) return;
+  if (await tabs.handleHttp(req, res)) return;
   res.writeHead(426, { Upgrade: "websocket", Connection: "Upgrade" });
   res.end();
 });

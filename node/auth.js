@@ -141,12 +141,14 @@ export function createAuth() {
 
   async function handleHttp(req, res) {
     const { pathname } = new URL(req.url, "http://localhost");
-    const isSignup = pathname === "/chat/signup" || pathname === "/chat/signup/";
-    const isLogin = pathname === "/chat/login" || pathname === "/chat/login/";
-    const isLogout = pathname === "/chat/logout" || pathname === "/chat/logout/";
-    const isSessionCheck = pathname === "/chat/session" || pathname === "/chat/session/";
+    const action = pathname.match(/^\/(?:chat|account)\/(signup|login|logout|session)\/?$/);
 
-    if (!isSignup && !isLogin && !isLogout && !isSessionCheck) return false;
+    if (!action) return false;
+
+    const isSignup = action[1] === "signup";
+    const isLogin = action[1] === "login";
+    const isLogout = action[1] === "logout";
+    const isSessionCheck = action[1] === "session";
 
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");

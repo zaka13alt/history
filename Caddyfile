@@ -152,7 +152,7 @@ import /etc/caddy/eagler-fwd.conf
 # Chat room: a WebSocket on the Node app (node/chat.js). Long-lived
 # sockets stay open, so it needs no timeouts.
 (chat_room) {
-	@chat path /chat /chat/*
+	@chat path /chat /chat/* /account /account/*
 	handle @chat {
 		reverse_proxy localhost:3000 {
 			header_up X-Real-Client-IP {client_ip}

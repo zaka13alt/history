@@ -217,6 +217,9 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
         </button>
         <div class="sidebar-sep"></div>
+        <button class="sidebar-btn" id="sidebar-account" title="zaka account" aria-label="zaka account">
+            <i class="fa-solid fa-user" style="font-size:15px;"></i>
+        </button>
         <button class="sidebar-btn" id="sidebar-settings" title="jcmmnivj" aria-label="jcmmnivj">
             <i class="fa-solid fa-gear" style="font-size:15px;"></i>
         </button>
@@ -410,6 +413,7 @@
   var AD = "ad7k2mx9q";
   var PK = "pk8w3nx2q";
   var PU = "pu5v9mz1x";
+  var TS = "ts6k4nx8w";
   var v = /* @__PURE__ */ new Map();
   var h = null;
   var ge = 0;
@@ -542,6 +546,8 @@
   var ke = "/g.html";
   var ue = "/chat";
   var be = "/chat.html";
+  var ae2 = "/account";
+  var be2 = "/account.html";
   var V = "/a";
   var Ce = "https://ap1.zaka13.com";
   function xe() {
@@ -930,6 +936,7 @@
       var l = i.indexOf(t);
       M(i[Math.max(0, l - 1)]);
     }
+    zkSaveTabs();
   }
   function M(t) {
     var e = v.get(t);
@@ -1036,6 +1043,43 @@
     if (!/\s/.test(e) && (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([\/?#].*)?$/i.test(e) || /^\d{1,3}(\.\d{1,3}){3}(:\d+)?([\/?#].*)?$/.test(e) || /^localhost(:\d+)?([\/?#].*)?$/i.test(e))) return "https://" + e;
     return x.replace("{q}", encodeURIComponent(e));
   }
+  var zkSaveTimer = null;
+  function zkTok() { try { return localStorage.getItem("zaka_chat_token") || ""; } catch (e) { return ""; } }
+  function zkTabsOn() { try { return localStorage.getItem(TS) === "true"; } catch (e) { return false; } }
+  function zkCollectTabs() {
+    var out = [];
+    v.forEach(function(e) {
+      var u = e.url;
+      if (!u || !/^https?:\/\//i.test(u)) return;
+      if (out.indexOf(u) === -1) out.push(u);
+    });
+    return out.slice(0, 50);
+  }
+  function zkSaveTabs() {
+    if (!zkTabsOn() || !zkTok()) return;
+    if (zkSaveTimer) clearTimeout(zkSaveTimer);
+    zkSaveTimer = setTimeout(function() {
+      zkSaveTimer = null;
+      var tok = zkTok();
+      if (!tok) return;
+      fetch("/account/tabs/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: tok, tabs: zkCollectTabs() }) }).catch(function() {});
+    }, 1500);
+  }
+  function zkRestoreTabs() {
+    if (!zkTabsOn()) return;
+    var tok = zkTok();
+    if (!tok) return;
+    fetch("/account/tabs/get", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: tok }) })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data || !data.ok || !Array.isArray(data.tabs) || !data.tabs.length) return;
+        var firstEmpty = null;
+        v.forEach(function(e) { if (firstEmpty === null && !e.url) firstEmpty = e.id; });
+        data.tabs.forEach(function(u) { if (typeof u === "string" && /^https?:\/\//i.test(u)) E(u); });
+        if (firstEmpty !== null && v.size > 1) Ze(firstEmpty);
+      })
+      .catch(function() {});
+  }
   function b(t, e) {
     var n = v.get(e);
     if (!n) return;
@@ -1051,7 +1095,7 @@
           if (ENGINE === "v1" && typeof n.frame.addEventListener === "function") {
             var zkBar = function (u) {
               if (!u || n.isA1 || u === n.lastUrl) return;
-              n.url = u; n.lastUrl = u;
+              n.url = u; n.lastUrl = u; zkSaveTabs();
               try { n.title.textContent = new URL(u).hostname; } catch (e) { n.title.textContent = u; }
               me(n, u);
               if (n.iframe && n.iframe.classList.contains("p2tra")) { d.value = u; _(u); }
@@ -1082,6 +1126,7 @@
       }
     };
     i();
+    zkSaveTabs();
   }
   function H(t) {
     if (!t.settingsPage) {
@@ -1262,6 +1307,29 @@
       gmBox.appendChild(gmSel);
       gmSec.appendChild(gmHdr);
       gmSec.appendChild(gmBox);
+      var tsSec = document.createElement("div");
+      tsSec.className = "cjxl3";
+      var tsHdr = document.createElement("div");
+      tsHdr.className = "lpgo5";
+      tsHdr.textContent = "Tabs";
+      var tsBox = document.createElement("div");
+      tsBox.className = "cu3hm";
+      var tsLbl = document.createElement("div");
+      tsLbl.className = "h7lt9";
+      tsLbl.innerHTML = '<div class="wbq5w">save tabs</div><div class="h8k83">off by default — saves your open tabs to your zaka account and restores them next login</div>';
+      var tsSel = document.createElement("select");
+      tsSel.className = "ktqkv";
+      [{ v: "off", n: "Off" }, { v: "on", n: "On" }].forEach(function(g) {
+        var w = document.createElement("option");
+        w.value = g.v;
+        w.textContent = g.n;
+        if ((g.v === "on") === (localStorage.getItem(TS) === "true")) w.selected = true;
+        tsSel.appendChild(w);
+      });
+      tsBox.appendChild(tsLbl);
+      tsBox.appendChild(tsSel);
+      tsSec.appendChild(tsHdr);
+      tsSec.appendChild(tsBox);
       var pkSec = document.createElement("div");
       pkSec.className = "cjxl3";
       var pkHdr = document.createElement("div");
@@ -1335,6 +1403,9 @@
         var wasScOn = localStorage.getItem(SC) === "true";
         localStorage.setItem(SC, scOn ? "true" : "false");
         localStorage.setItem(AD, gmSel.value === "on" ? "true" : "false");
+        var tsOn = tsSel.value === "on";
+        localStorage.setItem(TS, tsOn ? "true" : "false");
+        if (tsOn) zkSaveTabs();
         if (pkPend) localStorage.setItem(PK, pkPend); else localStorage.removeItem(PK);
         var puv = puIn.value.trim();
         if (puv) localStorage.setItem(PU, puv); else localStorage.removeItem(PU);
@@ -1358,6 +1429,7 @@
       e.appendChild(adSec);
       e.appendChild(scSec);
       e.appendChild(gmSec);
+      e.appendChild(tsSec);
       e.appendChild(pkSec);
       e.appendChild(D);
       t.settingsPage.appendChild(e);
@@ -1560,6 +1632,21 @@
       I(e);
     }
   };
+  document.getElementById("sidebar-account").onclick = function() {
+    var t = E();
+    var e = v.get(t);
+    if (e) {
+      e.iframe.src = be2;
+      e.localPage = be2;
+      e.url = ae2;
+      e.title.textContent = "account";
+      d.value = ae2;
+      document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
+      N(e);
+      e.iframe.classList.add("p2tra");
+      I(e);
+    }
+  };
   document.getElementById("sidebar-a1").onclick = function() {
     var t = E();
     var e = v.get(t);
@@ -1640,6 +1727,7 @@
     r();
   })();
   E();
+  zkRestoreTabs();
 })();
 </script>
 </body>

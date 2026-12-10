@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zaka account</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0d0f12; color: #e7e9ee;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .card {
+    width: 340px; max-width: calc(100vw - 32px);
+    background: #16191f; border: 1px solid rgba(255,255,255,.08); border-radius: 16px;
+    padding: 26px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.4);
+  }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .sub { margin: 0 0 20px; font-size: 13px; color: #9aa1ad; }
+  label { display: block; font-size: 12px; color: #9aa1ad; margin: 12px 0 5px; }
+  input {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.1); background: #0f1216; color: #e7e9ee; font-size: 14px;
+  }
+  input:focus { outline: none; border-color: #5b8cff; }
+  .row { display: flex; gap: 10px; margin-top: 18px; }
+  button {
+    flex: 1; padding: 10px 12px; border-radius: 10px; border: 0; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  .primary { background: #5b8cff; color: #fff; }
+  .ghost { background: rgba(255,255,255,.07); color: #e7e9ee; }
+  button:disabled { opacity: .55; cursor: default; }
+  .err { color: #ff7a7a; font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .who { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .note { font-size: 12px; color: #9aa1ad; margin-top: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Zaka account</h1>
+  <p class="sub">One account for chat and saved tabs.</p>
+
+  <div id="authView">
+    <label for="u">Username</label>
+    <input id="u" autocomplete="username" maxlength="24" placeholder="3–24 letters, numbers, _ or -">
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="current-password" maxlength="128" placeholder="at least 6 characters">
+    <div class="row">
+      <button class="primary" id="login">Log in</button>
+      <button class="ghost" id="signup">Sign up</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="meView" class="hidden">
+    <div class="who" id="who"></div>
+    <p class="sub">You're signed in to your Zaka account.</p>
+    <div class="row">
+      <button class="ghost" id="logout">Log out</button>
+    </div>
+    <p class="note">Turn on <b>Save tabs</b> in settings to keep your open tabs across logins.</p>
+  </div>
+</div>
+
+<script>
+  var TOK = "zaka_chat_token", USR = "zaka_chat_user";
+  function g(id) { return document.getElementById(id); }
+  var u = g("u"), p = g("p"), err = g("err");
+  function token() { try { return localStorage.getItem(TOK) || ""; } catch (e) { return ""; } }
+
+  function showMe(name) {
+    g("authView").classList.add("hidden");
+    g("meView").classList.remove("hidden");
+    g("who").textContent = name;
+  }
+  function showAuth() {
+    g("meView").classList.add("hidden");
+    g("authView").classList.remove("hidden");
+  }
+
+  async function auth(path) {
+    var uu = u.value.trim(), pp = p.value;
+    if (!uu || !pp) { err.textContent = "Enter a username and password."; return; }
+    g("login").disabled = g("signup").disabled = true; err.textContent = "";
+    try {
+      var res = await fetch(path, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: uu, password: pp })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
+      try { localStorage.setItem(TOK, data.token); localStorage.setItem(USR, data.username); } catch (e) {}
+      p.value = "";
+      showMe(data.username);
+    } catch (e) { err.textContent = e.message; }
+    finally { g("login").disabled = g("signup").disabled = false; }
+  }
+
+  g("login").onclick = function () { auth("/account/login"); };
+  g("signup").onclick = function () { auth("/account/signup"); };
+  p.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); auth("/account/login"); } });
+
+  g("logout").onclick = async function () {
+    var t = token();
+    try { localStorage.removeItem(TOK); localStorage.removeItem(USR); } catch (e) {}
+    showAuth();
+    try {
+      await fetch("/account/logout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: t })
+      });
+    } catch (e) {}
+  };
+
+  (async function () {
+    var t = token();
+    if (!t) { showAuth(); return; }
+    try {
+      var res = await fetch("/account/session", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: t })
+      });
+      var data = await res.json();
+      if (res.ok && data.ok) showMe(data.username);
+      else { try { localStorage.removeItem(TOK); localStorage.removeItem(USR); } catch (e) {} showAuth(); }
+    } catch (e) { showAuth(); }
+  })();
+</script>
+</body>
+</html>
