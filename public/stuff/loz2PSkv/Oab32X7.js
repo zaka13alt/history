@@ -1606,6 +1606,7 @@ export class Ep082Transport {
     const options = new Ep082ClientOptions();
     options.user_agent = navigator.userAgent;
     ep082TransportOpts.forEach((x) => this.setopt(options, x));
+    options.wisp_v2 = false;
     this.client = new Ep082Client(this.wisp, options);
     this.ready = true;
   }

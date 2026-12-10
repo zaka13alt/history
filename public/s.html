@@ -857,6 +857,48 @@
         }
         me(t, a);
       }));
+      if (e.ManagedPlugin) {
+        var Rb = class extends e.ManagedPlugin {
+          constructor() {
+            super("zaka-roblox-ua", []);
+          }
+          install(a) {
+            super.install(a);
+            this.tap(a.hooks.init.post, function(ctx) {
+              try {
+                var u = "";
+                try {
+                  u = String(ctx.client && ctx.client.url && ctx.client.url.href || ctx.window && ctx.window.location && ctx.window.location.href || "");
+                } catch (s) {
+                }
+                if (u.indexOf("roblox.com/games") === -1) return;
+                var w = ctx.window;
+                if (!w || !w.navigator) return;
+                var ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+                try {
+                  Object.defineProperty(w.navigator, "userAgent", { configurable: true, get: function() { return ua; } });
+                } catch (s) {
+                }
+                try {
+                  Object.defineProperty(w.navigator, "platform", { configurable: true, get: function() { return "Win32"; } });
+                } catch (s) {
+                }
+                try {
+                  Object.defineProperty(w.navigator, "userAgentData", { configurable: true, get: function() { return void 0; } });
+                } catch (s) {
+                }
+              } catch (f) {
+                console.error("roblox-ua plugin failed", f);
+              }
+            });
+          }
+        };
+        try {
+          n.push(new Rb());
+        } catch (a) {
+          console.error("roblox-ua plugin failed", a);
+        }
+      }
     } catch (a) {
       console.error("plugin setup failed", a);
     }
