@@ -709,7 +709,7 @@ let wasm_bindgen = (function(exports) {
     this._dgIn = null;
     this.datagrams = {
       readable: new ReadableStream({ start: function (c) { self2._dgIn = c; } }),
-      writable: new WritableStream({ write: function (chunk) { self2._conn && self2._conn.wt_send_datagram(u8(chunk)); } }),
+      writable: new WritableStream({ write: function (chunk) { if (self2._conn) { self2._conn.wt_send_datagram(u8(chunk)); self2._scheduleFlush(); } } }),
     };
     this._uniIn = null;
     this.incomingUnidirectionalStreams = new ReadableStream({ start: function (c) { self2._uniIn = c; } });
@@ -753,6 +753,11 @@ let wasm_bindgen = (function(exports) {
     clearTimeout(this._timer);
     if (ms !== undefined) this._timer = setTimeout(function () { conn.on_timeout(self2._now()); self2._pump(); }, Math.max(0, ms));
   };
+  BloxWebTransport.prototype._scheduleFlush = function () {
+    if (this._flushQueued || !this._conn) return;
+    this._flushQueued = true; var self2 = this;
+    Promise.resolve().then(function () { self2._flushQueued = false; self2._pump(); });
+  };
   BloxWebTransport.prototype._deliverStream = function (packed) {
     var dv = new DataView(packed.buffer, packed.byteOffset);
     var id = Number(dv.getBigUint64(0)); var fin = packed[8]; var data = packed.subarray(9);
@@ -763,13 +768,13 @@ let wasm_bindgen = (function(exports) {
   };
   BloxWebTransport.prototype.createUnidirectionalStream = function () {
     var id = this._conn.wt_open_uni(); var self2 = this;
-    return Promise.resolve(new WritableStream({ write: function (chunk) { self2._conn.wt_write(id, u8(chunk)); }, close: function () { self2._conn.wt_finish(id); } }));
+    return Promise.resolve(new WritableStream({ write: function (chunk) { self2._conn.wt_write(id, u8(chunk)); self2._scheduleFlush(); }, close: function () { self2._conn.wt_finish(id); self2._scheduleFlush(); } }));
   };
   BloxWebTransport.prototype.createBidirectionalStream = function () {
     var id = this._conn.wt_open_bidi(); var self2 = this; var ctrl;
     var readable = new ReadableStream({ start: function (c) { ctrl = c; } });
     this._streams.set(id, { controller: ctrl });
-    var writable = new WritableStream({ write: function (chunk) { self2._conn.wt_write(id, u8(chunk)); }, close: function () { self2._conn.wt_finish(id); } });
+    var writable = new WritableStream({ write: function (chunk) { self2._conn.wt_write(id, u8(chunk)); self2._scheduleFlush(); }, close: function () { self2._conn.wt_finish(id); self2._scheduleFlush(); } });
     return Promise.resolve({ readable: readable, writable: writable });
   };
   BloxWebTransport.prototype.close = function () { this._udp && this._udp.close(); this._closeRes && this._closeRes(); };

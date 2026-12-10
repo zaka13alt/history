@@ -19,7 +19,6 @@ import { openWispUdp } from "/blox/wisp-udp.js";
 
 let wasmReady = null;
 let WISP_URL = null;
-let NativeWebTransport = null; // the realm's real WebTransport, for non-game URLs
 
 export async function installBloxWebTransport(opts) {
   WISP_URL = opts.wispUrl;
@@ -27,7 +26,6 @@ export async function installBloxWebTransport(opts) {
   // explicit wasm URL only if given.
   wasmReady = opts.wasmUrl ? init(opts.wasmUrl) : init();
   await wasmReady;
-  if (globalThis.WebTransport !== BloxWebTransport) NativeWebTransport = globalThis.WebTransport;
   globalThis.WebTransport = BloxWebTransport;
 }
 
@@ -58,19 +56,9 @@ function parseSni(host) {
 }
 
 class BloxWebTransport {
-  constructor(url, opts) {
+  constructor(url) {
     const u = new URL(url);
-    let j;
-    try { j = parseSni(u.hostname); }
-    catch (e) {
-      // Not a game qdmux URL (engine probe / other endpoint). Delegate to the
-      // real WebTransport so the engine never sees "no available transport".
-      console.log("[blox] non-qdmux WebTransport -> native:", url);
-      return new NativeWebTransport(url, opts);
-    }
-    // If this logs during a join, the engine built its transport on THIS realm
-    // and it is genuinely proxied through blox-wt (not a native/direct dial).
-    console.log("[blox] BloxWebTransport constructed — PROXIED through blox-wt:", url);
+    const j = parseSni(u.hostname);
     const path = u.pathname + u.search; // /wt?X-Rbx-Capabilities=...
 
     this.closed = new Promise((res, rej) => { this._closeRes = res; this._closeRej = rej; });
@@ -81,7 +69,7 @@ class BloxWebTransport {
     this._dgIn = null;
     this.datagrams = {
       readable: new ReadableStream({ start: (c) => (this._dgIn = c) }),
-      writable: new WritableStream({ write: (chunk) => { this._conn && this._conn.wt_send_datagram(u8(chunk)); } }),
+      writable: new WritableStream({ write: (chunk) => { if (this._conn) { this._conn.wt_send_datagram(u8(chunk)); this._scheduleFlush(); } } }),
     };
     // incoming server streams
     this._uniIn = null;
@@ -144,6 +132,12 @@ class BloxWebTransport {
     if (ms !== undefined) this._timer = setTimeout(() => { conn.on_timeout(this._now()); this._pump(); }, Math.max(0, ms));
   }
 
+  _scheduleFlush() {
+    if (this._flushQueued || !this._conn) return;
+    this._flushQueued = true;
+    Promise.resolve().then(() => { this._flushQueued = false; this._pump(); });
+  }
+
   _deliverStream(packed) {
     const dv = new DataView(packed.buffer, packed.byteOffset);
     const id = Number(dv.getBigUint64(0));
@@ -164,8 +158,8 @@ class BloxWebTransport {
   createUnidirectionalStream() {
     const id = this._conn.wt_open_uni();
     return Promise.resolve(new WritableStream({
-      write: (chunk) => this._conn.wt_write(id, u8(chunk)),
-      close: () => this._conn.wt_finish(id),
+      write: (chunk) => { this._conn.wt_write(id, u8(chunk)); this._scheduleFlush(); },
+      close: () => { this._conn.wt_finish(id); this._scheduleFlush(); },
     }));
   }
 
@@ -175,8 +169,8 @@ class BloxWebTransport {
     const readable = new ReadableStream({ start: (c) => (ctrl = c) });
     this._streams.set(id, { controller: ctrl });
     const writable = new WritableStream({
-      write: (chunk) => this._conn.wt_write(id, u8(chunk)),
-      close: () => this._conn.wt_finish(id),
+      write: (chunk) => { this._conn.wt_write(id, u8(chunk)); this._scheduleFlush(); },
+      close: () => { this._conn.wt_finish(id); this._scheduleFlush(); },
     });
     return Promise.resolve({ readable, writable });
   }

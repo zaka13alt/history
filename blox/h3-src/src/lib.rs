@@ -16,7 +16,7 @@ use wasm_bindgen::prelude::*;
 
 use quinn_proto::{
     crypto::rustls::QuicClientConfig, ClientConfig, Connection, ConnectionHandle, DatagramEvent,
-    Dir, Endpoint, EndpointConfig, Event, StreamId, WriteError,
+    Dir, Endpoint, EndpointConfig, Event, StreamId, TransportConfig, WriteError,
 };
 
 const ALPN: &[u8] = b"RbxTransport";
@@ -65,7 +65,13 @@ fn client_config(alpn: &[u8]) -> ClientConfig {
         .with_custom_certificate_verifier(Arc::new(NoVerify(provider)))
         .with_no_client_auth();
     tls.alpn_protocols = vec![alpn.to_vec()];
-    ClientConfig::new(Arc::new(QuicClientConfig::try_from(tls).unwrap()))
+    let mut cfg = ClientConfig::new(Arc::new(QuicClientConfig::try_from(tls).unwrap()));
+    let mut transport = TransportConfig::default();
+    transport.initial_mtu(1350);
+    transport.mtu_discovery_config(None);
+    transport.keep_alive_interval(Some(Duration::from_secs(15)));
+    cfg.transport_config(Arc::new(transport));
+    cfg
 }
 
 /// RUPP: the per-datagram wrapper the Roblox UDMux edge expects around every
