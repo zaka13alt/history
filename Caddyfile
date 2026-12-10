@@ -24,6 +24,10 @@ import /etc/caddy/eagler-fwd.conf
 
 # Host-based denials. These are handle blocks (not bare respond) so they run
 # before every other handle; a bare respond is ordered after handle and never fired.
+(filesrv) {
+	reverse_proxy 127.0.0.1:8080
+}
+
 (deny_hosts) {
 	# Hostnames over 60 chars, and wildcard-DNS hostnames (nip.io, sslip.io,
 	# anyip.dev, ... or anything embedding an IPv4 address): drop the
@@ -76,7 +80,7 @@ import /etc/caddy/eagler-fwd.conf
 	@decoyAssets path /styles-code.css /study/*.html
 	handle @decoyAssets {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	@decoyContent path / /index.html /ash-decoy.html /styles-code.css /study/*.html
@@ -90,13 +94,11 @@ import /etc/caddy/eagler-fwd.conf
 		root * /usr/share/caddy
 		handle @decoyContent {
 			rewrite @decoyHome /study/bs-home.html
-			file_server
+			import filesrv
 		}
 		handle {
 			rewrite * /ash-404.html
-			file_server {
-				status 404
-			}
+			import filesrv
 		}
 	}
 
@@ -107,13 +109,11 @@ import /etc/caddy/eagler-fwd.conf
 		root * /usr/share/caddy
 		handle @decoyContent {
 			rewrite @decoyHome /study/bs-home.html
-			file_server
+			import filesrv
 		}
 		handle {
 			rewrite * /ash-404.html
-			file_server {
-				status 404
-			}
+			import filesrv
 		}
 	}
 	@entry path /*
@@ -125,13 +125,11 @@ import /etc/caddy/eagler-fwd.conf
 			root * /usr/share/caddy
 			handle @decoyContent {
 				rewrite @decoyHome /study/bs-home.html
-				file_server
+				import filesrv
 			}
 			handle {
 				rewrite * /ash-404.html
-				file_server {
-					status 404
-				}
+				import filesrv
 			}
 		}
 	}
@@ -476,57 +474,24 @@ http://d1vajlb5xnngpm.cloudfront.net {
 	handle / {
 		rewrite * /index.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
 		rewrite @404 /404.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 }
 
 # HTTPS and on-demand TLS
 (blox_site) {
-	# webblox (Roblox web client) at /blox/. Cross-origin isolated so the engine's
-	# SharedArrayBuffer/pthreads work. Engine content not on disk falls back to
-	# Roblox's CDN (the boot files + gzipped wasm are pinned locally).
-	@bloxiso {
-		path /blox/*
-		not path /blox/standalone.html
-	}
-	header @bloxiso {
-		Cross-Origin-Opener-Policy "same-origin"
-		Cross-Origin-Embedder-Policy "require-corp"
-		Cross-Origin-Resource-Policy "same-origin"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		Cache-Control "no-cache"
-	}
-	handle /blox/* {
-		root * /usr/share/caddy
-		@engineCdn {
-			path /blox/engine/*
-			not file
-		}
-		handle @engineCdn {
-			uri strip_prefix /blox/engine
-			reverse_proxy https://setup.rbxcdn.com {
-				rewrite /webclient/version-1ef59424f70d4932-RobloxWebClient{http.request.uri.path}
-			}
-		}
-		handle {
-			file_server {
-				precompressed gzip
-			}
-		}
-	}
 }
 
 # local-ip.sh nip-style host: resolves to this server. Served with local-ip.sh's
@@ -552,17 +517,17 @@ http://d1vajlb5xnngpm.cloudfront.net {
 	handle @normalRoot {
 		rewrite * /index.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
 		rewrite @404 /404.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 }
 
@@ -615,14 +580,14 @@ http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-
 
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
 		rewrite @404 /404.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 }
 
@@ -641,14 +606,14 @@ https://135.148.218.234 {
 
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
 		rewrite @404 /404.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 }
 
@@ -679,12 +644,12 @@ https://135.148.218.234 {
 		handle @root {
 			rewrite * /bot.html
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
@@ -693,19 +658,19 @@ https://135.148.218.234 {
 	handle @normalRoot {
 		rewrite * /index.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
 		rewrite @404 /404.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	tls {
@@ -734,12 +699,12 @@ https://135.148.218.234 {
 		handle / {
 			rewrite * /index.html
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
@@ -751,12 +716,12 @@ https://135.148.218.234 {
 		handle / {
 			rewrite * /index.html
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
@@ -768,21 +733,21 @@ https://135.148.218.234 {
 	handle @private10 {
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
 	handle @private192 {
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
 	handle @private172 {
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
@@ -805,12 +770,12 @@ http://:4000 {
 		handle @root {
 			rewrite * /bot.html
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 
 		handle {
 			root * /usr/share/caddy
-			file_server
+			import filesrv
 		}
 	}
 
@@ -818,19 +783,19 @@ http://:4000 {
 	handle @normalRoot {
 		rewrite * /index.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 
 	handle_errors {
 		@404 expression `{http.error.status_code} == 404`
 		rewrite @404 /404.html
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 }
 
@@ -849,6 +814,6 @@ http://localhost, http://127.0.0.1 {
 
 	handle {
 		root * /usr/share/caddy
-		file_server
+		import filesrv
 	}
 }
