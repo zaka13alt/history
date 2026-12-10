@@ -67,7 +67,7 @@ fn client_config(alpn: &[u8]) -> ClientConfig {
     tls.alpn_protocols = vec![alpn.to_vec()];
     let mut cfg = ClientConfig::new(Arc::new(QuicClientConfig::try_from(tls).unwrap()));
     let mut transport = TransportConfig::default();
-    transport.initial_mtu(1350);
+    transport.initial_mtu(1200);
     transport.mtu_discovery_config(None);
     transport.keep_alive_interval(Some(Duration::from_secs(15)));
     cfg.transport_config(Arc::new(transport));
