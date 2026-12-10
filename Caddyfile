@@ -66,6 +66,7 @@ import /etc/caddy/eagler-fwd.conf
 # Note: remote_ip is the connecting peer; for a Cloudflare-proxied host the real
 # client is in CF-Connecting-IP instead, so this matches on direct connections.
 (ip_gate) {
+	header -Via
 	# Site-wide IP ban: abort banned ranges on every path (Caspianistuffer chat alts).
 	@gateBanned client_ip 2607:fb92:2b07:7d99::/64 69.254.20.152/32 87.249.134.0/24 69.164.248.0/22 51.81.84.0/24 40.160.235.63/32 101.36.124.0/24 45.249.246.0/24 103.210.21.0/24 118.193.36.0/24
 	handle @gateBanned {
@@ -80,7 +81,7 @@ import /etc/caddy/eagler-fwd.conf
 	@decoyAssets path /styles-code.css /study/*.html
 	handle @decoyAssets {
 		root * /usr/share/caddy
-		import filesrv
+		file_server
 	}
 
 	@decoyContent path / /index.html /ash-decoy.html /styles-code.css /study/*.html
@@ -94,11 +95,13 @@ import /etc/caddy/eagler-fwd.conf
 		root * /usr/share/caddy
 		handle @decoyContent {
 			rewrite @decoyHome /study/bs-home.html
-			import filesrv
+			file_server
 		}
 		handle {
 			rewrite * /ash-404.html
-			import filesrv
+			file_server {
+				status 404
+			}
 		}
 	}
 
@@ -109,11 +112,13 @@ import /etc/caddy/eagler-fwd.conf
 		root * /usr/share/caddy
 		handle @decoyContent {
 			rewrite @decoyHome /study/bs-home.html
-			import filesrv
+			file_server
 		}
 		handle {
 			rewrite * /ash-404.html
-			import filesrv
+			file_server {
+				status 404
+			}
 		}
 	}
 	@entry path /*
@@ -125,11 +130,13 @@ import /etc/caddy/eagler-fwd.conf
 			root * /usr/share/caddy
 			handle @decoyContent {
 				rewrite @decoyHome /study/bs-home.html
-				import filesrv
+				file_server
 			}
 			handle {
 				rewrite * /ash-404.html
-				import filesrv
+				file_server {
+					status 404
+				}
 			}
 		}
 	}
