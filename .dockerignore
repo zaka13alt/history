@@ -1,0 +1,7 @@
+**/node_modules
+.git
+.github
+.claude
+*.bak-*
+public/blox/engine/WebClient.wasm
+public/blox/engine/WebClient.wasm.gz

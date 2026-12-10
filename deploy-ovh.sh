@@ -12,6 +12,8 @@ WEB_ROOT="/usr/share/caddy"
 
 NODE_DIR="$INSTALL_DIR/node"
 
+FILESRV_DIR="$INSTALL_DIR/filesrv"
+
 CADDYFILE="$INSTALL_DIR/Caddyfile"
 
 LOG_FILE="/var/log/myapp.log"
@@ -71,16 +73,10 @@ mkdir -p "$WEB_ROOT"
 rm -rf "${WEB_ROOT:?}/"*
 
 
-# Copy website files from repo root
+# Copy website files from repo public/ dir
 echo "Copying website files..."
 
-cp -a "$INSTALL_DIR"/. "$WEB_ROOT/"
-
-
-# Remove private files from public directory
-rm -rf "$WEB_ROOT/node"
-rm -f "$WEB_ROOT/Caddyfile"
-rm -rf "$WEB_ROOT/.git"
+cp -a "$INSTALL_DIR"/public/. "$WEB_ROOT/"
 
 
 # Install Caddyfile
@@ -107,6 +103,18 @@ npm install
 echo "Starting Node app..."
 
 nohup node index.js > "$LOG_FILE" 2>&1 &
+
+
+echo "Installing file server packages..."
+
+cd "$FILESRV_DIR"
+
+npm install
+
+
+echo "Starting Fastify file server on 127.0.0.1:8080..."
+
+WEBROOT="$WEB_ROOT" PORT=8080 HOST=127.0.0.1 nohup node filesrv.mjs > /var/log/filesrv.log 2>&1 &
 
 
 # Install cron job for daily rebuild

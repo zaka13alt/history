@@ -3,8 +3,10 @@ node/chat-history.json
 node/chat-mod.json
 node/users.json
 node/_testserver.mjs
+filesrv/node_modules/
 .claude/
+*.bak-*
 
 # webblox: huge Roblox engine binary (served from disk on the live box, else CDN fallback)
-blox/engine/WebClient.wasm
-blox/engine/WebClient.wasm.gz
+public/blox/engine/WebClient.wasm
+public/blox/engine/WebClient.wasm.gz

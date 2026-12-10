@@ -1,0 +1,12 @@
+{
+  "name": "zaka-filesrv",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "filesrv.mjs",
+  "scripts": { "start": "node filesrv.mjs" },
+  "dependencies": {
+    "fastify": "^5",
+    "@fastify/static": "^8"
+  }
+}
