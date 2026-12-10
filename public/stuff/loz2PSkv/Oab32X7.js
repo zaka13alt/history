@@ -1618,6 +1618,16 @@ export class Ep082Transport {
 
     const headersObj = {};
     for (const [key, value] of headers) headersObj[key] = value;
+    try {
+      if (remote.href.indexOf("roblox.com/games") !== -1) {
+        for (const k of Object.keys(headersObj)) {
+          const lk = k.toLowerCase();
+          if (lk === "user-agent" || lk === "sec-ch-ua-platform") delete headersObj[k];
+        }
+        headersObj["user-agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+        headersObj["sec-ch-ua-platform"] = "\"Windows\"";
+      }
+    } catch (e) {}
 
     const res = await this.client.fetch(remote.href, {
       method,
