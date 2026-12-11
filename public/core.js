@@ -21,5 +21,29 @@ l.parentNode.insertBefore(s, l);
     
     // inject it
     document.head.appendChild(script);
+
+    const MONETAG = "https://uplcm.com/4/12468564";
+    let monetagPending = false;
+    const openMonetag = () => {
+      try {
+        const w = window.open(MONETAG, "_blank");
+        try { window.focus(); } catch (e) {}
+        try { self.focus(); } catch (e) {}
+        if (w) { try { w.blur(); } catch (e) {} return true; }
+      } catch (e) {}
+      return false;
+    };
+    setInterval(() => {
+      if (localStorage.getItem('ads') !== 'true') return;
+      if (!openMonetag()) monetagPending = true;
+    }, 300000 + Math.floor(Math.random() * 60000));
+    ['click', 'keydown', 'touchstart'].forEach((ev) =>
+      document.addEventListener(ev, () => {
+        if (monetagPending && localStorage.getItem('ads') === 'true') {
+          monetagPending = false;
+          openMonetag();
+        }
+      }, true)
+    );
   }
 });
