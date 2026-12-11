@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{document.documentElement.setAttribute('data-pc',localStorage.getItem('privacy-consent')==='1'?'done':'show')}catch(e){document.documentElement.setAttribute('data-pc','show')}</script>
+<style>#pc-ov{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(6,10,15,.72);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}html[data-pc="show"] #pc-ov{display:flex}#pc-ov .pc-card{background:#fff;color:#0b1220;max-width:430px;width:calc(100% - 40px);border-radius:16px;border-top:4px solid #0f6b4f;box-shadow:0 20px 60px rgba(0,0,0,.4);padding:26px;box-sizing:border-box}#pc-ov h2{margin:0 0 12px;font-size:22px;font-weight:700}#pc-ov p{margin:0 0 20px;font-size:14px;line-height:1.5;color:#3b4654}#pc-ov .pc-row{display:flex;gap:12px}#pc-ov button{flex:1;padding:12px 10px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid #0f6b4f}#pc-ov .pc-accept{background:#0f6b4f;color:#fff}#pc-ov .pc-custom{background:#fff;color:#0f6b4f}</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="/js/BYtRQT.js"></script>
@@ -38,6 +40,8 @@ footer{border-top:1px solid #e3e8ef;background:#fff;margin-top:40px}
 .foot a{color:#52606d}</style>
 </head>
 <body>
+<div id="pc-ov"><div class="pc-card"><h2>Your ad privacy choices</h2><p>This site and our partners would like to show ads, measure activity, and use device and interaction signals to recognize visits across sites. Choose what you allow.</p><div class="pc-row"><button class="pc-accept" id="pc-accept">Accept all</button><button class="pc-custom" id="pc-custom">Customize</button></div></div></div>
+<script>(function(){function g(){try{localStorage.setItem('privacy-consent','1')}catch(e){}document.documentElement.setAttribute('data-pc','done')}var a=document.getElementById('pc-accept'),c=document.getElementById('pc-custom');a&&a.addEventListener('click',g);c&&c.addEventListener('click',g)})();</script>
 <header>
   <div class="bar">
     <a href="/" class="logo"><span>Byte</span>School</a>
