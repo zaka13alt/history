@@ -78,7 +78,7 @@ import /etc/caddy/eagler-fwd.conf
 		default	e274585c1e
 	}
 	# Site-wide IP ban: abort banned ranges on every path (Caspianistuffer chat alts).
-	@gateBanned client_ip 2607:fb92:2b07:7d99::/64 69.254.20.152/32 87.249.134.0/24 69.164.248.0/22 51.81.84.0/24 40.160.235.63/32 101.36.124.0/24 45.249.246.0/24 103.210.21.0/24 118.193.36.0/24
+	@gateBanned client_ip 2607:fb92:2b07:7d99::/64 145.224.29.117/32 69.254.20.152/32 87.249.134.0/24 69.164.248.0/22 51.81.84.0/24 40.160.235.63/32 101.36.124.0/24 45.249.246.0/24 103.210.21.0/24 118.193.36.0/24
 	handle @gateBanned {
 		abort
 	}
@@ -416,6 +416,11 @@ import /etc/caddy/eagler-fwd.conf
 	# (hyperzhub on 4 domains incl. powerschool/canvas disguises, Immortal which
 	# baked in our wisp array, bluedude11proxy, Isle, + free-host stubs). These
 	# are NOT our mirrors. Aborted on the wisp (/api* + /wisp*) across ALL hosts.
+	@bannedScraperIP client_ip 145.224.29.117/32
+	handle @bannedScraperIP {
+		abort
+	}
+
 	@leechOrigins {
 		path /api* /wisp*
 		header_regexp Origin ^https?://(powerschool\.pntr\.dev|canvas\.pntr\.dev|hyperzhub\.vercel\.app|hyperzhub\.pages\.dev|immortalproxy\.vercel\.app|bluedude11proxy\.storage\.googleapis\.com|boxathome\.rf\.gd|skyward\.wuaze\.com|isle\.city|cat-xqlq\.onrender\.com)(:[0-9]+)?$
