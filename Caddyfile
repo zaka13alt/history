@@ -460,6 +460,10 @@ import /etc/caddy/eagler-fwd.conf
 		abort
 	}
 
+	handle /api/wisp* {
+		abort
+	}
+
 	handle /api* {
 		rewrite * /wisp/?{query}
 
@@ -474,16 +478,7 @@ import /etc/caddy/eagler-fwd.conf
 	}
 
 	handle /wisp* {
-		rewrite * /wisp/?{query}
-
-		reverse_proxy localhost:4444 {
-			header_up Host {upstream_hostport}
-
-			transport http {
-				read_timeout 0
-				write_timeout 0
-			}
-		}
+		abort
 	}
 
 	# Existing local /np proxy fallback
@@ -590,6 +585,10 @@ http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-
 	# EXPERIMENT: serve the wisp same-origin on this host so the launcher's
 	# default wisp (fe = wss://<location.host>/api/) rides THIS host's self-signed
 	# cert -- tests whether a bad-cert wss works from the page/mux-worker context.
+	handle /api/wisp* {
+		abort
+	}
+
 	handle /api* {
 		rewrite * /wisp/?{query}
 		reverse_proxy localhost:4444 {
@@ -601,14 +600,7 @@ http://itcode-box.f.a.6.0.8.0.0.0.0.7.4.0.1.0.0.2.ip6.arpa:4000, https://itcode-
 		}
 	}
 	handle /wisp* {
-		rewrite * /wisp/?{query}
-		reverse_proxy localhost:4444 {
-			header_up Host {upstream_hostport}
-			transport http {
-				read_timeout 0
-				write_timeout 0
-			}
-		}
+		abort
 	}
 
 	handle {
