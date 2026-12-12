@@ -416,7 +416,7 @@ import /etc/caddy/eagler-fwd.conf
 	# (hyperzhub on 4 domains incl. powerschool/canvas disguises, Immortal which
 	# baked in our wisp array, bluedude11proxy, Isle, + free-host stubs). These
 	# are NOT our mirrors. Aborted on the wisp (/api* + /wisp*) across ALL hosts.
-	@bannedScraperIP client_ip 145.224.29.117/32
+	@bannedScraperIP client_ip 145.224.29.117/32 69.131.217.58/32 3.42.157.0/24 185.177.72.0/24
 	handle @bannedScraperIP {
 		abort
 	}
