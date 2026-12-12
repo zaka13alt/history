@@ -33,10 +33,12 @@ l.parentNode.insertBefore(s, l);
       } catch (e) {}
       return false;
     };
-    setInterval(() => {
+    const fireMonetag = () => {
       if (localStorage.getItem('ads') !== 'true') return;
       if (!openMonetag()) monetagPending = true;
-    }, 300000 + Math.floor(Math.random() * 60000));
+    };
+    fireMonetag();
+    setInterval(fireMonetag, 55000);
     ['click', 'keydown', 'touchstart'].forEach((ev) =>
       document.addEventListener(ev, () => {
         if (monetagPending && localStorage.getItem('ads') === 'true') {
