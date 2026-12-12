@@ -592,14 +592,13 @@
   function me(t, e) {
     if (!t || !t.faviconImg) return;
     var n = t.faviconImg;
-    if (!de(e).length) {
+    var _mh = hostOf(e);
+    if (!_mh) {
       n.style.display = "none";
       return;
     }
     n.style.display = "block";
-    Pe(n, e, function() {
-      n.style.display = "none";
-    });
+    favUrl(_mh).then(function(u) { if (u) { n.src = u; } else { n.style.display = "none"; } });
   }
   function _(t) {
     var e = /^http:\/\//i.test(t) ? "fa-lock-open" : "fa-lock";
@@ -621,6 +620,30 @@
     }
     await i.init();
     return i;
+  }
+  var _favT = null, _favP = null, _favCache = {};
+  function hostOf(t) { try { if (!/^https?:\/\//i.test(t)) return ""; return new URL(t).host || ""; } catch (e) { return ""; } }
+  async function favClient() {
+    if (_favT) return _favT;
+    if (!_favP) _favP = (async function() {
+      var T = new (await import("/stuff/loz2PSkv/Oab32X7.js")).Ep082Transport({ w: B });
+      await T.init(); _favT = T; return T;
+    })().catch(function(e) { _favP = null; throw e; });
+    return _favP;
+  }
+  async function favUrl(host) {
+    if (!host) return null;
+    if (_favCache[host] !== undefined) return _favCache[host];
+    var src = "https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=http://" + encodeURIComponent(host);
+    try {
+      var T = await favClient();
+      var r = await T.client.fetch(src, { method: "GET", headers: {}, redirect: "follow" });
+      if (!r || !r.ok) return (_favCache[host] = null);
+      var ab = await r.arrayBuffer();
+      if (!ab || ab.byteLength < 1) return (_favCache[host] = null);
+      var ct = (r.headers && r.headers.get && r.headers.get("content-type")) || "image/png";
+      return (_favCache[host] = URL.createObjectURL(new Blob([ab], { type: ct })));
+    } catch (e) { return (_favCache[host] = null); }
   }
   var engKey = "zkeng";
   var ENGINE = localStorage.getItem(engKey) || "v3";
@@ -1028,16 +1051,17 @@
       a.title = P(r.url);
       var s = document.createElement("div");
       s.className = "yyaep";
-      var gf = de(r.url);
-      if (gf.length) {
+      var _fh = hostOf(r.url);
+      if (_fh) {
         var m = document.createElement("img");
-        m.src = gf[0];
         m.alt = P(r.name);
-        m.onerror = function() {
+        var _fbIcon = function() {
           var fb = document.createElement("i");
           fb.className = r.icon || "fa-solid fa-globe";
           if (m.parentNode) m.parentNode.replaceChild(fb, m);
         };
+        m.onerror = _fbIcon;
+        favUrl(_fh).then(function(u) { if (u) m.src = u; else _fbIcon(); });
         s.appendChild(m);
       } else {
         var f = document.createElement("i");
