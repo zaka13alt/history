@@ -52,7 +52,7 @@
       .scb0z:active, .o259z:active { transform: scale(.84); }
       #c85v1:active { transform: rotate(90deg) scale(.9); }
 
-      .wo515.p2tra, .zzbzi { animation: zkPageIn .26s cubic-bezier(.2,.85,.3,1) both; }
+      .wo515.p2tra, .zzbzi { animation: zkPageIn .26s cubic-bezier(.2,.85,.3,1) both; will-change: transform, opacity; backface-visibility: hidden; }
       .akf3h { animation: zkPageIn .26s cubic-bezier(.2,.85,.3,1) both; }
       .zql1q { animation: zkPop .3s cubic-bezier(.2,.85,.3,1) both; }
       .zql1q:nth-child(2){animation-delay:.03s} .zql1q:nth-child(3){animation-delay:.06s}
@@ -1011,6 +1011,12 @@
     }
     zkSaveTabs();
   }
+  function zkAnim(el) {
+    if (!el) return;
+    el.classList.remove("p2tra");
+    void el.offsetWidth;
+    el.classList.add("p2tra");
+  }
   function M(t) {
     var e = v.get(t);
     if (!e) return;
@@ -1025,11 +1031,11 @@
     if (e.url === k || e.url === J || e.url === K || e.url === z) {
       H(e);
     } else if (e.isA1) {
-      e.iframe.classList.add("p2tra");
+      zkAnim(e.iframe);
       d.value = V;
       document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
     } else if (e.url) {
-      e.iframe.classList.add("p2tra");
+      zkAnim(e.iframe);
       d.value = e.url;
       _(e.url);
     } else {
@@ -1181,7 +1187,7 @@
         }
         n.lastUrl = t;
         n.frame.go(t);
-        n.iframe.classList.add("p2tra");
+        zkAnim(n.iframe);
         if (!n.isA1) {
           n.url = t;
           d.value = t;
@@ -1512,7 +1518,7 @@
       if (g.newZklPage) g.newZklPage.style.display = "none";
       if (g.settingsPage) g.settingsPage.classList.remove("p2tra");
     });
-    t.settingsPage.classList.add("p2tra");
+    zkAnim(t.settingsPage);
     t.iframe.classList.remove("p2tra");
     if (t.newZklPage) t.newZklPage.style.display = "none";
     d.value = k;
@@ -1685,7 +1691,7 @@
       d.value = se;
       document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
       N(e);
-      e.iframe.classList.add("p2tra");
+      zkAnim(e.iframe);
       I(e);
     }
   };
@@ -1700,7 +1706,7 @@
       d.value = ue;
       document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
       N(e);
-      e.iframe.classList.add("p2tra");
+      zkAnim(e.iframe);
       I(e);
     }
   };
@@ -1715,7 +1721,7 @@
       d.value = ae2;
       document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
       N(e);
-      e.iframe.classList.add("p2tra");
+      zkAnim(e.iframe);
       I(e);
     }
   };
@@ -1761,7 +1767,7 @@
       d.value = "/m";
       document.getElementById("m7rrm").innerHTML = '<i class="fa-solid fa-lock"></i>';
       N(e);
-      e.iframe.classList.add("p2tra");
+      zkAnim(e.iframe);
       I(e);
     }
   };
