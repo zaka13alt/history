@@ -44,7 +44,7 @@
     position:fixed;inset:0;
     display:flex;flex-direction:column;align-items:center;
     padding-top:clamp(44px,11vh,112px);
-    transition:opacity .22s ease, transform .22s ease;
+    transition:opacity .22s ease, transform .22s ease, top .2s ease, left .2s ease, right .2s ease, bottom .2s ease, border-radius .2s ease;
   }
   #home.hide{opacity:0;transform:scale(.985);pointer-events:none}
 
@@ -131,9 +131,10 @@
   /* ---------- browser view ---------- */
   #browser{
     position:fixed;inset:0;display:none;flex-direction:column;
-    background:var(--bg);opacity:0;transition:opacity .2s ease;
+    background:var(--bg);opacity:0;transition:opacity .2s ease, top .2s ease, left .2s ease, right .2s ease, bottom .2s ease, border-radius .2s ease;
   }
   #browser.show{display:flex;opacity:1}
+  body.tabs-open #home,body.tabs-open #browser{left:244px;right:14px;top:14px;bottom:14px;border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
   .chrome{
     display:flex;align-items:center;gap:8px;
     height:52px;padding:0 12px;flex-shrink:0;
@@ -664,8 +665,8 @@
   $("#b-reload").addEventListener("click",function(){if(_proxied&&_frame){try{_frame.reload()}catch(e){}}else{var t=curTab();if(t&&t.el)t.el.src=t.el.src}});
   $("#b-back").addEventListener("click",function(){if(_proxied&&_frame){try{_frame.back()}catch(e){}}});
   $("#b-fwd").addEventListener("click",function(){if(_proxied&&_frame){try{_frame.forward()}catch(e){}}});
-  $("#tabtoggle").addEventListener("click",function(){var b=document.getElementById("tabbar"),g=document.getElementById("tabtoggle");b.classList.toggle("open");g.classList.toggle("shift")});
-  $("#tb-new").addEventListener("click",function(){newTab();var b=document.getElementById("tabbar"),g=document.getElementById("tabtoggle");b.classList.add("open");g.classList.add("shift")});
+  $("#tabtoggle").addEventListener("click",function(){var b=document.getElementById("tabbar"),g=document.getElementById("tabtoggle"),on=b.classList.toggle("open");g.classList.toggle("shift",on);document.body.classList.toggle("tabs-open",on)});
+  $("#tb-new").addEventListener("click",function(){newTab();var b=document.getElementById("tabbar"),g=document.getElementById("tabtoggle");b.classList.add("open");g.classList.add("shift");document.body.classList.add("tabs-open")});
   tabs=[mkTab()];_act=tabs[0].id;renderTabs();
   $("#b-addr").addEventListener("keydown",function(e){if(e.key==="Enter"){var u=urlFor($("#b-addr").value);if(u)openProxy(u)}});
 
