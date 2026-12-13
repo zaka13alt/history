@@ -572,7 +572,7 @@
     decode:function(s){if(!s)return s;var k=[122,107,51,57,49,51,120,111,114],n=s.length>>1,b=new Uint8Array(n);for(var i=0;i<n;i++){b[i]=parseInt(s.substr(i*2,2),16)^k[i%k.length]}return new TextDecoder().decode(b)}
   };
   function loadScript(src){return new Promise(function(res,rej){if(document.querySelector('script[data-zk="'+src+'"]'))return res();var sc=document.createElement("script");sc.src=src;sc.setAttribute("data-zk",src);sc.onload=function(){res()};sc.onerror=rej;document.head.appendChild(sc)})}
-  var _cp=null,_v1c=null,_v1t=null,_poll=null;
+  var _cp=null,_v1c=null,_v1t=null,_v1conn=null,_poll=null;
   function ensureIDB(){
     var NEED=["config","cookies","publicSuffixList","redirectTrackers","referrerPolicies"];
     function create(resolve){var req=indexedDB.open("__60745",1);req.onupgradeneeded=function(){var db=req.result;NEED.forEach(function(nm){if(!db.objectStoreNames.contains(nm))db.createObjectStore(nm)})};req.onsuccess=function(){try{req.result.close()}catch(e){}resolve()};req.onerror=function(){resolve()};req.onblocked=function(){resolve()}}
@@ -586,8 +586,10 @@
     await loadScript("/v1/mux.js");await loadScript("/v1/all.js");await ensureIDB();
     if(!_v1c){var LC=__60745LoadController();_v1c=new LC.__60745Controller({prefix:"/zv1/",files:{wasm:"/v1/s.wasm",all:"/v1/all.js",sync:"/v1/cloudstorage-sync.js"},codec:CODEC});await _v1c.init()}
     await navigator.serviceWorker.register("/HHbaN.js",{scope:"/",updateViaCache:"none"});await navigator.serviceWorker.ready;
-    if(!_v1t){var conn=new window.__83677.__83677Connection("/v1/mux-worker.js");_v1t=conn.__050862(location.origin+"/v1/l1bc.mjs",[{wisp:t}])}
-    await _v1t;return _v1c
+    var _m=(TRANSPORT==="bnleahb")?"/v1/l1bc.mjs":"/v1/UttdbosR.mjs";
+    if(!_v1conn)_v1conn=new window.__83677.__83677Connection("/v1/mux-worker.js");
+    if(_v1t!==_m){await _v1conn.__050862(location.origin+_m,[{wisp:t}]);_v1t=_m}
+    return _v1c
   }
   function buildController(){
     if(_cp) return _cp;
