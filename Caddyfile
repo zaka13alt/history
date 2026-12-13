@@ -429,37 +429,6 @@ import /etc/caddy/eagler-fwd.conf
 		abort
 	}
 
-	# Anti-leech: itcode.vip / itcode.cloud / zk.mydns.se are the burned wisp
-	# hosts that ended up on filter lists via hundreds of foreign proxies
-	# pointing their bare-server here. For those three ONLY, the wisp (/api* and
-	# /wisp*) requires a same-origin Origin header; anything else (foreign
-	# origin, or absent Origin from a non-browser leecher) is dropped. Mirrors
-	# are unaffected.
-	@leechVip {
-		host itcode.vip
-		path /api* /wisp*
-		not header_regexp Origin ^https?://itcode\.vip(:[0-9]+)?$
-	}
-	@leechCloud {
-		host itcode.cloud
-		path /api* /wisp*
-		not header_regexp Origin ^https?://itcode\.cloud(:[0-9]+)?$
-	}
-	@leechMydns {
-		host zk.mydns.se
-		path /api* /wisp*
-		not header_regexp Origin ^https?://zk\.mydns\.se(:[0-9]+)?$
-	}
-	handle @leechVip {
-		abort
-	}
-	handle @leechCloud {
-		abort
-	}
-	handle @leechMydns {
-		abort
-	}
-
 	handle /api/wisp* {
 		abort
 	}
