@@ -209,6 +209,19 @@
   .irf6u{font-family:'zkc' !important}
   .sheet-sec{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:8px 0 -4px}
   .sheet-b>.sheet-sec:first-child{margin-top:0}
+  .sheet.wide{width:min(640px,calc(100% - 36px))}
+  .sheet.wide .sheet-b{padding:0;flex-direction:row;gap:0}
+  .set-nav{flex:0 0 152px;border-right:1px solid var(--panel-line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+  .nav-i{padding:9px 12px;border-radius:9px;font-size:13.5px;color:var(--dim);cursor:pointer}
+  .nav-i:hover{background:var(--row-hover);color:var(--text)}
+  .nav-i.on{background:var(--row-hover);color:var(--text)}
+  .set-main{flex:1;min-width:0;padding:18px 20px 22px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;max-height:66vh}
+  .set-pane{display:none;flex-direction:column;gap:16px}
+  .set-pane.on{display:flex}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg .opt{flex:1;min-width:92px;text-align:center;padding:10px 12px;border:1px solid var(--panel-line);border-radius:9px;background:var(--field);color:var(--dim);font-size:13.5px;cursor:pointer;user-select:none}
+  .seg .opt:hover{color:var(--text)}
+  .seg .opt.on{border-color:var(--text);color:var(--text)}
   @keyframes zkFadeIn{from{opacity:0}to{opacity:1}}
   @keyframes zkSheetIn{from{opacity:0;transform:translateY(12px) scale(.965)}to{opacity:1;transform:none}}
 </style>
@@ -620,62 +633,62 @@
   function secHdr(h){var d=document.createElement("div");d.className="sheet-sec";d.innerHTML=h;return d}
   function openSettings(){
     $("#m-title").textContent="Settings";
+    $(".sheet").classList.add("wide");
     var body=$("#m-body"); body.innerHTML="";
-    body.appendChild(secHdr('<span class="irf6u">khdyx</span>'));
-    var fe1=document.createElement("div");fe1.className="fld";
-    fe1.innerHTML='<label><span class="irf6u">civnic</span></label><select id="m-eng2"><option value="v3">v3</option><option value="v1">v1</option></select>';
-    body.appendChild(fe1);
-    var se1=fe1.querySelector("#m-eng2");se1.value=ENGINE;
-    se1.addEventListener("change",function(e){ENGINE=e.target.value;localStorage.setItem(ENGKEY,ENGINE);_cp=null});
-    var ft=document.createElement("div");ft.className="fld";
-    ft.innerHTML='<label>Transport</label><select id="m-tr"><option value="ckdyx">epoxy</option><option value="bnleahb">libcurl</option></select>';
-    body.appendChild(ft);
-    var st=ft.querySelector("#m-tr");st.value=TRANSPORT;
-    st.addEventListener("change",function(e){TRANSPORT=e.target.value;localStorage.setItem(TRKEY,TRANSPORT);_cp=null});
-    var f2=document.createElement("div");f2.className="fld";
-    f2.innerHTML='<label><span class="irf6u">znjk</span></label><input id="m-srv" placeholder="server address" value="'+esc(localStorage.getItem(WISPKEY)||"")+'"/><div class="proto">Changes reconnect on the next load.</div>';
-    body.appendChild(f2);
+    var nav=document.createElement("div");nav.className="set-nav";
+    var main=document.createElement("div");main.className="set-main";
+    body.appendChild(nav);body.appendChild(main);
+    function fld(h){var d=document.createElement("div");d.className="fld";d.innerHTML=h;return d}
+    function seg(o,cur,on){var w=document.createElement("div");w.className="seg";o.forEach(function(it){var e=document.createElement("div");e.className="opt"+(it.v===cur?" on":"");e.innerHTML=it.h;e.addEventListener("click",function(){w.querySelectorAll(".opt").forEach(function(x){x.classList.remove("on")});e.classList.add("on");on(it.v)});w.appendChild(e)});return w}
+    function pane(label,cloak,first){
+      var n=document.createElement("div");n.className="nav-i"+(first?" on":"");
+      n.innerHTML=cloak?'<span class="irf6u">'+cloak+'</span>':label;
+      var p=document.createElement("div");p.className="set-pane"+(first?" on":"");
+      n.addEventListener("click",function(){nav.querySelectorAll(".nav-i").forEach(function(x){x.classList.remove("on")});main.querySelectorAll(".set-pane").forEach(function(x){x.classList.remove("on")});n.classList.add("on");p.classList.add("on")});
+      nav.appendChild(n);main.appendChild(p);return p;
+    }
+    var pProxy=pane("Proxy","khdyx",true);
+    var fEng=fld('<label><span class="irf6u">civnic</span></label>');
+    fEng.appendChild(seg([{v:"v1",h:'<span class="irf6u">jehutscm</span> v1'},{v:"v3",h:'<span class="irf6u">jehutscm</span> v3'}],ENGINE,function(v){ENGINE=v;localStorage.setItem(ENGKEY,ENGINE);_cp=null}));
+    pProxy.appendChild(fEng);
+    var fTr=fld('<label><span class="irf6u">mhuijkdhm</span></label>');
+    fTr.appendChild(seg([{v:"ckdyx",h:'<span class="irf6u">ckdyx</span>'},{v:"bnleahb",h:'<span class="irf6u">bnleahb</span>'}],TRANSPORT,function(v){TRANSPORT=v;localStorage.setItem(TRKEY,TRANSPORT);_cp=null}));
+    pProxy.appendChild(fTr);
+    var f2=fld('<label><span class="irf6u">znjk</span></label><input id="m-srv" placeholder="server address" value="'+esc(localStorage.getItem(WISPKEY)||"")+'"/><div class="proto">Changes reconnect on the next load.</div>');
+    pProxy.appendChild(f2);
     f2.querySelector("#m-srv").addEventListener("change",function(e){var v=e.target.value.trim();if(v){localStorage.setItem(WISPKEY,v);WISP=v}else{localStorage.removeItem(WISPKEY);WISP=defWisp()}_cp=null});
-    body.appendChild(secHdr('Search'));
-    var f=document.createElement("div");f.className="fld";
-    var opts=Object.keys(ENGINES).map(function(k){return '<option value="'+k+'"'+(k===state.engine?' selected="selected"':"")+'>'+ENGINES[k]+'</option>'}).join("");
-    f.innerHTML='<label>Default search engine</label><select id="m-eng">'+opts+'</select>';
-    body.appendChild(f);
-    f.querySelector("#m-eng").addEventListener("change",function(e){state.engine=e.target.value;localStorage.setItem("v3_engine",state.engine);build()});
-    body.appendChild(secHdr('<span class="irf6u">kuine pcx</span>'));
-    var pk=document.createElement("div");pk.className="fld";
-    pk.innerHTML='<label><span class="irf6u">kuine pcx</span></label><input id="m-pk" readonly="readonly" placeholder="press a key" value="'+esc(localStorage.getItem(PK)||"")+'"/><div class="proto">Click, then press a key \u2014 hit it anywhere to jump away.</div>';
-    body.appendChild(pk);
+    var pCloak=pane("Cloak","ebdup",false);
+    var pk=fld('<label><span class="irf6u">kuine pcx</span></label><input id="m-pk" readonly="readonly" placeholder="press a key" value="'+esc(localStorage.getItem(PK)||"")+'"/><div class="proto">Click, then press a key \u2014 hit it anywhere to jump away.</div>');
+    pCloak.appendChild(pk);
     var pkIn=pk.querySelector("#m-pk");
     pkIn.addEventListener("keydown",function(ev){ev.preventDefault();if(ev.key==="Tab"||ev.key==="Escape")return;localStorage.setItem(PK,ev.key);pkIn.value=ev.key});
-    var pu=document.createElement("div");pu.className="fld";
-    pu.innerHTML='<label>Jump to</label><input id="m-pu" placeholder="https://classroom.google.com" value="'+esc(localStorage.getItem(PU)||"")+'"/><div class="proto">Leave blank to disable.</div>';
-    body.appendChild(pu);
+    var pu=fld('<label>Jump to</label><input id="m-pu" placeholder="https://classroom.google.com" value="'+esc(localStorage.getItem(PU)||"")+'"/><div class="proto">Leave blank to disable.</div>');
+    pCloak.appendChild(pu);
     pu.querySelector("#m-pu").addEventListener("change",function(e){var v=e.target.value.trim();if(v)localStorage.setItem(PU,v);else localStorage.removeItem(PU)});
-    body.appendChild(secHdr('Tab'));
-    var f3=document.createElement("div");f3.className="fld";
-    f3.innerHTML='<label>Tab title</label><input id="m-mt" placeholder="Google Classroom" value="'+esc(localStorage.getItem("v3_mask_t")||"")+'"/>';
-    var f4=document.createElement("div");f4.className="fld";
-    f4.innerHTML='<label>Tab icon</label><input id="m-mi" placeholder="https://\u2026/icon.png" value="'+esc(localStorage.getItem("v3_mask_i")||"")+'"/><div class="proto">Sets this tab\u2019s title and icon.</div>';
-    body.appendChild(f3);body.appendChild(f4);
+    var f3=fld('<label>Tab title</label><input id="m-mt" placeholder="Google Classroom" value="'+esc(localStorage.getItem("v3_mask_t")||"")+'"/>');
+    var f4=fld('<label>Tab icon</label><input id="m-mi" placeholder="https://\u2026/icon.png" value="'+esc(localStorage.getItem("v3_mask_i")||"")+'"/><div class="proto">Sets this tab\u2019s title and icon.</div>');
+    pCloak.appendChild(f3);pCloak.appendChild(f4);
     f3.querySelector("#m-mt").addEventListener("change",function(e){var v=e.target.value;if(v){localStorage.setItem("v3_mask_t",v)}else{localStorage.removeItem("v3_mask_t")}applyMask()});
     f4.querySelector("#m-mi").addEventListener("change",function(e){var v=e.target.value;if(v){localStorage.setItem("v3_mask_i",v)}else{localStorage.removeItem("v3_mask_i")}applyMask()});
-    body.appendChild(secHdr('Theme'));
+    var pSearch=pane("Search","",false);
+    var opts=Object.keys(ENGINES).map(function(k){return '<option value="'+k+'"'+(k===state.engine?' selected="selected"':"")+'>'+ENGINES[k]+'</option>'}).join("");
+    var f=fld('<label>Default search engine</label><select id="m-eng">'+opts+'</select>');
+    pSearch.appendChild(f);
+    f.querySelector("#m-eng").addEventListener("change",function(e){state.engine=e.target.value;localStorage.setItem("v3_engine",state.engine);build()});
+    var pTheme=pane("Theme","",false);
     var cols=["#2a2a2a","#3b82f6","#10b981","#8b5cf6","#ef4444","#f59e0b","#06b6d4","#f43f5e"];
-    var wrap=document.createElement("div");wrap.className="fld";
-    wrap.innerHTML='<label>Accent</label>';
+    var wrap=fld('<label>Accent</label>');
     var row=document.createElement("div");row.className="swrow";
     cols.forEach(function(c,i){var s=document.createElement("div");s.className="sw"+(i===0?" sel":"");s.style.background=c;s.onclick=function(){row.querySelectorAll(".sw").forEach(function(x){x.classList.remove("sel")});s.classList.add("sel");document.documentElement.style.setProperty("--accent",c)};row.appendChild(s)});
-    wrap.appendChild(row);body.appendChild(wrap);
-    body.appendChild(secHdr('Ads'));
-    var fa=document.createElement("div");fa.className="fld";
-    fa.innerHTML='<div class="tglrow"><label style="margin:0">Support zaka with ads</label><div class="tgl" id="m-ads"></div></div><div class="proto">Opens a sponsor link now and then \u2014 keeps zaka free.</div>';
-    body.appendChild(fa);
+    wrap.appendChild(row);pTheme.appendChild(wrap);
+    var pAds=pane("Ads","",false);
+    var fa=fld('<div class="tglrow"><label style="margin:0">Support zaka with ads</label><div class="tgl" id="m-ads"></div></div><div class="proto">Opens a sponsor link now and then \u2014 keeps zaka free.</div>');
+    pAds.appendChild(fa);
     var tg=fa.querySelector("#m-ads"); if(localStorage.getItem("ads")==="true")tg.classList.add("on");
     tg.addEventListener("click",function(){var cur=localStorage.getItem("ads")==="true";if(cur){localStorage.removeItem("ads");tg.classList.remove("on")}else{localStorage.setItem("ads","true");tg.classList.add("on");try{if(typeof window.openMonetag==="function")window.openMonetag()}catch(e){}}});
     $("#modal").classList.add("show");
   }
-  function closeModal(){$("#modal").classList.remove("show");qEl.focus()}
+  function closeModal(){$("#modal").classList.remove("show");$(".sheet").classList.remove("wide");qEl.focus()}
   $("#m-close").addEventListener("click",closeModal);
   $("#dc-link").addEventListener("click",function(e){e.preventDefault();openProxy("https://discord.gg/33fPjXZPd")});
   window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.zaka==="open-account")openLocal("/account.html")});
