@@ -48,7 +48,7 @@
   #home.hide{opacity:0;transform:scale(.985);pointer-events:none}
 
   .brand{
-    display:flex;align-items:center;gap:12px;margin-bottom:28px;user-select:none;
+    display:flex;align-items:center;gap:12px;margin-bottom:14px;user-select:none;
   }
   .brand .mark{
     width:40px;height:40px;border-radius:11px;
@@ -62,6 +62,10 @@
     font-size:38px;font-weight:700;letter-spacing:-1.4px;line-height:1;color:#fff;
   }
   .brand .word .dot{-webkit-text-fill-color:#8f8fe0;color:#8f8fe0}
+  .usec{display:inline-flex;align-items:center;gap:7px;margin-bottom:26px;font-size:12.5px;color:var(--faint);user-select:none}
+  .usec .udot{width:6px;height:6px;border-radius:50%;background:#33333c;transition:background .3s,box-shadow .3s}
+  .usec.on .udot{background:#4cc77a;box-shadow:0 0 7px rgba(76,199,122,.55)}
+  .usec b{color:var(--dim);font-weight:600}
 
   .palette{
     width:min(560px,calc(100% - 36px));
@@ -202,6 +206,7 @@
   <div class="brand">
     <div class="word">zaka</div>
   </div>
+  <div class="usec" id="use-count"><span class="udot"></span><b id="use-count-n">0</b>&nbsp;online</div>
 
   <div class="palette">
     <div class="search-row">
@@ -647,5 +652,19 @@
   qEl.focus();
 })();
 </script>
+<script>(function(){
+  var t=document.getElementById("use-count"),e=document.getElementById("use-count-n");
+  if(!t||!e)return;
+  var n;try{n=localStorage.getItem("z938fafhp")}catch(a){}
+  if(!n||!/^[A-Za-z0-9_-]{16,64}$/.test(n)){var i=crypto.getRandomValues(new Uint8Array(16));n=Array.prototype.map.call(i,function(a){return ("0"+a.toString(16)).slice(-2)}).join("");try{localStorage.setItem("z938fafhp",n)}catch(a){}}
+  var l=1000;
+  function r(){
+    var a=new WebSocket(((location.protocol==="https:"?"ws"+"s":"ws")+"://")+location.host+"/use/?id="+n);
+    a.onmessage=function(s){try{e.textContent=JSON.parse(s.data).online;t.classList.add("on");l=1000}catch(m){}};
+    a.onclose=function(){t.classList.remove("on");setTimeout(r,l);l=Math.min(l*2,30000)};
+    a.onerror=function(){try{a.close()}catch(x){}};
+  }
+  r();
+})();</script>
 </body>
 </html>
