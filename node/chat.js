@@ -136,6 +136,39 @@ function hardSlurHit(s) {
   return HARD_SLURS.some((w) => t.includes(w));
 }
 
+// Rival-proxy link filter: allowlist-only. Any external http(s) URL, www host, or
+// bare host on a proxy-popular TLD that is NOT one of zaka's own domains or a major
+// legit site is treated as a rival-proxy ad and blocked (and purged from history).
+const LINK_ALLOW = [
+  "itcode.vip", "itcode.wiki", "itcode.cloud", "itcode.study",
+  "zakaon.top", "zaka13.com", "zaka.lol", "zaka.xx.kg", "byteschool.site", "zkas.cloud",
+  "youtube.com", "youtu.be", "google.com", "wikipedia.org", "github.com", "roblox.com",
+];
+const ZAKA_INVITE = "33fpjxzpd";
+const PROXY_TLDS = /\.(com|net|org|io|xyz|app|site|shop|online|store|help|dev|me|lol|gg|wiki|vip|study|fun|click|link|space|live|best|cc|to|top|cloud|rest|pages|kg)$/i;
+function hostAllowed(host) {
+  host = String(host).toLowerCase().replace(/^www\./, "");
+  return LINK_ALLOW.some((d) => host === d || host.endsWith("." + d));
+}
+function rivalLinkHit(text) {
+  const s = String(text);
+  const inv = s.match(/(?:discord\.gg|discord(?:app)?\.com\/invite)\/([a-z0-9]+)/i);
+  if (inv && inv[1].toLowerCase() !== ZAKA_INVITE) return true;
+  const urls = s.match(/https?:\/\/[^\s"'<>()]+/gi) || [];
+  for (const u of urls) {
+    let host;
+    try { host = new URL(u).hostname; } catch { continue; }
+    if (/discord\.(gg|com)/i.test(host)) continue;
+    if (!hostAllowed(host)) return true;
+  }
+  const bare = s.match(/\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}\b/gi) || [];
+  for (const b of bare) {
+    if (!PROXY_TLDS.test(b) || /discord\.(gg|com)/i.test(b)) continue;
+    if (!hostAllowed(b)) return true;
+  }
+  return false;
+}
+
 
 export function createChat(auth) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 131072 });
@@ -152,6 +185,16 @@ export function createChat(auth) {
   } catch {
     /* none yet */
   }
+
+  let _purged = 0;
+  CHANNELS.forEach((c) => {
+    const arr = histories[c];
+    if (!Array.isArray(arr)) return;
+    const kept = arr.filter((m) => !(m && m.type === "msg" && typeof m.text === "string" && rivalLinkHit(m.text)));
+    _purged += arr.length - kept.length;
+    histories[c] = kept;
+  });
+  if (_purged) { try { writeFileSync(HISTORY_FILE, JSON.stringify(histories)); } catch {} }
 
   // Read-only #rules channel: seed the community rules if empty (only admins/mods can post).
   if (!histories.rules || histories.rules.length === 0) {
@@ -738,6 +781,7 @@ export function createChat(auth) {
         if (exp) { sysTo(ws, "You are timed out for " + Math.ceil((exp - Date.now()) / 1000) + "s."); return; }
         const spamErr = checkSpam(ws.username, dtext);
         if (spamErr) { sysTo(ws, spamErr); return; }
+        if (rivalLinkHit(dtext) && rankOf(ws.username) < RANK.admin) { sysTo(ws, "Links to other proxies aren't allowed here."); return; }
         const dm = { type: "dm", from: ws.username, to, text: maskWords(dtext), ts: Date.now() };
         const key = pairKey(ws.username, to);
         const arr = dms.get(key) || [];
@@ -801,6 +845,10 @@ export function createChat(auth) {
       const spamErr = checkSpam(username, text);
       if (spamErr) {
         sysTo(ws, spamErr);
+        return;
+      }
+      if (rivalLinkHit(text) && rankOf(username) < RANK.admin) {
+        sysTo(ws, "Links to other proxies aren't allowed here.");
         return;
       }
       const now = Date.now();
