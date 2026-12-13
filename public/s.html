@@ -678,6 +678,7 @@
   function closeModal(){$("#modal").classList.remove("show");qEl.focus()}
   $("#m-close").addEventListener("click",closeModal);
   $("#dc-link").addEventListener("click",function(e){e.preventDefault();openProxy("https://discord.gg/33fPjXZPd")});
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.zaka==="open-account")openLocal("/account.html")});
   $("#modal").addEventListener("click",function(e){if(e.target===$("#modal"))closeModal()});
 
   var PK="pk8w3nx2q",PU="pu5v9mz1x";
