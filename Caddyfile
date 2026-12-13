@@ -423,7 +423,7 @@ import /etc/caddy/eagler-fwd.conf
 
 	@leechOrigins {
 		path /api* /wisp*
-		header_regexp Origin ^https?://(powerschool\.pntr\.dev|canvas\.pntr\.dev|hyperzhub\.vercel\.app|hyperzhub\.pages\.dev|immortalproxy\.vercel\.app|bluedude11proxy\.storage\.googleapis\.com|boxathome\.rf\.gd|skyward\.wuaze\.com|isle\.city|cat-xqlq\.onrender\.com)(:[0-9]+)?$
+		header_regexp Origin ^https?://(powerschool\.pntr\.dev|canvas\.pntr\.dev|hyperzhub\.vercel\.app|hyperzhub\.pages\.dev|immortalproxy\.vercel\.app|bluedude11proxy\.storage\.googleapis\.com|boxathome\.rf\.gd|skyward\.wuaze\.com|isle\.city|cat-xqlq\.onrender\.com|galliumos\.b-cdn\.net)(:[0-9]+)?$
 	}
 	handle @leechOrigins {
 		abort
