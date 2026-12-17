@@ -25,6 +25,7 @@ import /etc/caddy/eagler-fwd.conf
 # Host-based denials. These are handle blocks (not bare respond) so they run
 # before every other handle; a bare respond is ordered after handle and never fired.
 (filesrv) {
+	header /stuff/* Cross-Origin-Resource-Policy cross-origin
 	reverse_proxy 127.0.0.1:8080
 }
 
@@ -200,6 +201,22 @@ import /etc/caddy/eagler-fwd.conf
 	}
 }
 
+# FlareSolverr-backed Cloudflare solve helper: /flare/<url> -> Node app on 3000,
+# which asks FlareSolverr to clear the challenge and returns the cookies as JSON.
+# Only active when the Node app is started with FLARE enabled. Solves can take
+# up to a minute, so timeouts are disabled.
+(flare) {
+	@flare path /flare /flare/*
+	handle @flare {
+		reverse_proxy localhost:3000 {
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+}
+
 # Search suggestions for the zaka address bar: /s/<query> -> Google's suggest API
 # (Firefox JSON format). Strips client IP, cookies, referer and origin going out,
 # and any cookies Google sets coming back.
@@ -234,6 +251,7 @@ import /etc/caddy/eagler-fwd.conf
 	import use_counter
 	import chat_room
 	import password_verify
+	import flare
 
 	@eagler path /eg /eg/*
 	handle @eagler {
@@ -446,8 +464,73 @@ import /etc/caddy/eagler-fwd.conf
 		}
 	}
 
+	handle /r* {
+		rewrite * /wisp/?{query}
+		reverse_proxy localhost:4456 {
+			header_up Host {upstream_hostport}
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+
 	handle /wisp* {
 		abort
+	}
+
+	handle /dw/wisp* {
+		abort
+	}
+
+	@dwwisp path /dw /dw/*
+	handle @dwwisp {
+		rewrite * /wisp/?{query}
+
+		reverse_proxy localhost:4445 {
+			header_up Host {upstream_hostport}
+
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+
+	handle /testip/wisp* {
+		abort
+	}
+
+	@testipwisp path /testip /testip/*
+	handle @testipwisp {
+		rewrite * /wisp/?{query}
+
+		reverse_proxy 10.200.0.2:4446 {
+			header_up Host {upstream_hostport}
+
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+
+	handle /warp/wisp* {
+		abort
+	}
+
+	@warpwisp path /warp /warp/*
+	handle @warpwisp {
+		rewrite * /wisp/?{query}
+
+		reverse_proxy 10.201.0.2:4447 {
+			header_up Host {upstream_hostport}
+
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
 	}
 
 	# Existing local /np proxy fallback
@@ -609,6 +692,12 @@ https://135.148.218.234 {
 		root * /usr/share/caddy
 		import filesrv
 	}
+}
+
+# zakaon.top is retired (burned); permanently redirect it (and www) to the new
+# official domain. A named site block outranks the :443/:80 catch-alls by host.
+zakaon.top, www.zakaon.top {
+	redir https://zaka.click{uri} permanent
 }
 
 :443 {
