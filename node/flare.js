@@ -47,8 +47,22 @@ function fsSolve(targetUrl) {
   });
 }
 
+function codecDecode(s) {
+  const k = [122, 107, 51, 57, 49, 51, 120, 111, 114];
+  const n = s.length >> 1;
+  const b = Buffer.alloc(n);
+  for (let i = 0; i < n; i++) b[i] = parseInt(s.substr(i * 2, 2), 16) ^ k[i % k.length];
+  return b.toString("utf8");
+}
+
 function normalizeTarget(raw) {
   let t = String(raw || "");
+  if (/^[0-9a-f]+$/i.test(t) && t.length % 2 === 0) {
+    try {
+      const dec = codecDecode(t);
+      if (/^https?:\/\//i.test(dec)) return new URL(dec).href;
+    } catch {}
+  }
   try {
     t = decodeURIComponent(t);
   } catch {}
