@@ -208,6 +208,7 @@
     chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
     account:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     roblox:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.27 6.96 8.73 5.05 8.73-5.05"/><path d="M12 22.08V12"/>',
+    discord:'<path fill="currentColor" stroke="none" d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.01.06.02.09.01 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/>',
     settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -220,10 +221,10 @@
   function ic(k){return $S+I[k]+'</svg>';}
   var APPS={
     browser:{t:'Browser'},games:{t:'Games'},apps:{t:'Apps'},
-    movies:{t:'Movies'},chat:{t:'Chat'},account:{t:'Account'},roblox:{t:'Roblox'},settings:{t:'Settings'}
+    movies:{t:'Movies'},chat:{t:'Chat'},account:{t:'Account'},roblox:{t:'Roblox'},discord:{t:'Discord'},settings:{t:'Settings'}
   };
   var LOCAL={games:'/g.html',movies:'/movies.html',chat:'/chat.html',account:'/account.html'};
-  var PROXY={roblox:'https://www.roblox.com/'};
+  var PROXY={roblox:'https://www.roblox.com/',discord:'https://discord.gg/33fPjXZPd'};
   var ACCENTS=['#8f8fe0','#45c372','#4487be','#bd6089','#c2913f'];
   var WALLKEYS=['particles','mono','grid','topo','lines'];
   function hexA(h,a){h=h.replace('#','');var n=parseInt(h,16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
@@ -330,7 +331,7 @@
     }
     if(LOCAL[k]) return '<div class="appload"><div class="ring"></div></div><iframe class="appframe" src="'+LOCAL[k]+'" allow="autoplay; fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture"></iframe>';
     if(k==='apps'){
-      var a=['browser','games','movies','chat','account','roblox','settings'];
+      var a=['browser','games','movies','chat','account','roblox','discord','settings'];
       var h='<div class="pad"><div class="htitle">Apps</div><div class="grid">';
       a.forEach(function(x){h+='<div class="apptile" data-open="'+x+'"><div class="ai">'+ic(x)+'</div><div class="an">'+APPS[x].t+'</div></div>';});
       return h+'</div></div>';
