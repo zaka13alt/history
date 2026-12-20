@@ -189,16 +189,17 @@
 
 <div id="desk"><canvas id="pcanvas"></canvas></div>
 <div id="shelf">
-  <button id="sh-logo" title="Apps">zaka<span class="d">.</span></button>
+  <button id="sh-logo" class="irf6u">wupu<span class="d">.</span></button>
   <div class="sh-sep"></div>
   <div id="dockitems"></div>
   <div class="sh-sep"></div>
-  <div id="sh-status"><span class="udot"></span><b id="sh-online">0</b>&nbsp;online<span class="sh-clk" id="sh-clk">--:--</span></div>
+  <div id="sh-status"><span class="udot"></span><b id="sh-online">0</b>&nbsp;<span class="irf6u">dibnic</span><span class="sh-clk" id="sh-clk">--:--</span></div>
 </div>
 
 <script>
 (function(){
   "use strict";
+  var _ZP="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",_ZC="uleocqvrnspbtidkfhjmagzyxwULEOCQVRNSPBTIDKFHJMAGZYXW";function cl(s){if(s==null)return s;var o="",i,x;for(i=0;i<s.length;i++){x=_ZP.indexOf(s[i]);o+=(x<0?s[i]:_ZC[x])}return o}
   var $S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
   var I={
     browser:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
@@ -314,7 +315,7 @@
     if(k==='browser'||PROXY[k]){
       var chips=[['app:games','games','Games'],['app:movies','movies','Movies'],['app:chat','chat','Chat'],
         ['https://www.youtube.com/','lock','YouTube'],['https://discord.com/app','lock','Discord'],['https://www.roblox.com/','lock','Roblox']];
-      var ch='';chips.forEach(function(c){ch+='<button class="b-chip" data-act="'+c[0]+'">'+ic(c[1])+'<span>'+c[2]+'</span></button>';});
+      var ch='';chips.forEach(function(c){ch+='<button class="b-chip" data-act="'+c[0]+'">'+ic(c[1])+'<span class="irf6u">'+cl(c[2])+'</span></button>';});
       return '<div class="bwrap">'+
         '<div class="bchrome">'+
           '<button class="bnav off" data-n="back">'+ic('back')+'</button>'+
@@ -323,7 +324,7 @@
           '<div class="baddr2">'+ic('lock')+'<input class="b-addr" placeholder="Search or enter address" spellcheck="false"></div>'+
         '</div>'+
         '<div class="b-view">'+
-          '<div class="b-home"><div class="bword">zaka<span class="d">.</span></div>'+
+          '<div class="b-home"><div class="bword irf6u">wupu<span class="d">.</span></div>'+
             '<div class="bsearch">'+ic('search')+'<input class="b-q" placeholder="Search the web…" spellcheck="false"></div>'+
             '<div class="chips">'+ch+'</div></div>'+
           '<div class="b-load"><div class="ring"></div><div class="u"></div></div>'+
@@ -332,22 +333,22 @@
     if(LOCAL[k]) return '<div class="appload"><div class="ring"></div></div><iframe class="appframe" src="'+LOCAL[k]+'" allow="autoplay; fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture"></iframe>';
     if(k==='apps'){
       var a=['browser','games','movies','chat','account','roblox','discord','settings'];
-      var h='<div class="pad"><div class="htitle">Apps</div><div class="grid">';
-      a.forEach(function(x){h+='<div class="apptile" data-open="'+x+'"><div class="ai">'+ic(x)+'</div><div class="an">'+APPS[x].t+'</div></div>';});
+      var h='<div class="pad"><div class="htitle irf6u">'+cl('Apps')+'</div><div class="grid">';
+      a.forEach(function(x){h+='<div class="apptile" data-open="'+x+'"><div class="ai">'+ic(x)+'</div><div class="an irf6u">'+cl(APPS[x].t)+'</div></div>';});
       return h+'</div></div>';
     }
-    if(k==='settings') return '<div class="pad"><div class="htitle">Settings</div>'+
-      '<div class="ssec">Appearance</div>'+
-      '<div class="srow"><div><div class="sl">Accent</div><div class="sd">used across the interface</div></div><div class="sw" data-sw="accent">'+ACCENTS.map(function(c){return '<b data-c="'+c+'" style="background:'+c+'"></b>'}).join('')+'<label class="sw-cpick" title="Custom color"><input type="color" class="set-color"></label></div></div>'+
-      '<div class="srow"><div><div class="sl">Wallpaper</div><div class="sd">desktop background</div></div><div class="seg" data-seg="wall">'+WALLKEYS.map(function(w){return '<div class="o" data-w="'+w+'">'+w+'</div>'}).join('')+'</div></div>'+
+    if(k==='settings') return '<div class="pad"><div class="htitle irf6u">'+cl('Settings')+'</div>'+
+      '<div class="ssec irf6u">'+cl('Appearance')+'</div>'+
+      '<div class="srow"><div><div class="sl irf6u">'+cl('Accent')+'</div><div class="sd irf6u">'+cl('used across the interface')+'</div></div><div class="sw" data-sw="accent">'+ACCENTS.map(function(c){return '<b data-c="'+c+'" style="background:'+c+'"></b>'}).join('')+'<label class="sw-cpick"><input type="color" class="set-color"></label></div></div>'+
+      '<div class="srow"><div><div class="sl irf6u">'+cl('Wallpaper')+'</div><div class="sd irf6u">'+cl('desktop background')+'</div></div><div class="seg" data-seg="wall">'+WALLKEYS.map(function(w){return '<div class="o irf6u" data-w="'+w+'">'+cl(w.charAt(0).toUpperCase()+w.slice(1))+'</div>'}).join('')+'</div></div>'+
       '<div class="ssec irf6u">ebdup</div>'+
-      '<div class="srow"><div><div class="sl">Tab title</div><div class="sd">what the browser tab shows</div></div><input class="sin set-title" placeholder="Google Classroom"></div>'+
-      '<div class="srow"><div><div class="sl">Tab icon URL</div><div class="sd">favicon in the tab</div></div><input class="sin set-icon" placeholder="https://.../icon.png"></div>'+
-      '<div class="srow"><div><div class="sl irf6u">kuine pcx</div><div class="sd">press a key to instantly leave</div></div><input class="sin set-panic" placeholder="press a key"></div>'+
-      '<div class="srow"><div><div class="sl">Destination</div><div class="sd">where the key sends you</div></div><input class="sin set-panicurl" placeholder="https://classroom.google.com/"></div>'+
+      '<div class="srow"><div><div class="sl irf6u">'+cl('Tab title')+'</div><div class="sd irf6u">'+cl('what the browser tab shows')+'</div></div><input class="sin set-title" placeholder="Google Classroom"></div>'+
+      '<div class="srow"><div><div class="sl irf6u">'+cl('Tab icon URL')+'</div><div class="sd irf6u">'+cl('favicon in the tab')+'</div></div><input class="sin set-icon" placeholder="https://.../icon.png"></div>'+
+      '<div class="srow"><div><div class="sl irf6u">kuine pcx</div><div class="sd irf6u">'+cl('press a key to instantly leave')+'</div></div><input class="sin set-pk" placeholder="press a key"></div>'+
+      '<div class="srow"><div><div class="sl irf6u">'+cl('Destination')+'</div><div class="sd irf6u">'+cl('where the key sends you')+'</div></div><input class="sin set-pu" placeholder="https://classroom.google.com/"></div>'+
       '<div class="ssec irf6u">khdyx</div>'+
-      '<div class="srow"><div><div class="sl irf6u">mhuijkdhm</div><div class="sd">connection layer</div></div><div class="seg" data-seg="tr"><div class="o'+(TRANSPORT==='rtls'?' on':'')+'" data-v="rtls">rtls</div><div class="o'+(TRANSPORT==='ckdyx'?' on':'')+'" data-v="ckdyx">epoxy</div></div></div>'+
-      '<div class="srow"><div><div class="sl irf6u">znjk</div><div class="sd">endpoint · reconnects next load</div></div></div>'+
+      '<div class="srow"><div><div class="sl irf6u">mhuijkdhm</div><div class="sd irf6u">'+cl('connection layer')+'</div></div><div class="seg" data-seg="tr"><div class="o irf6u'+(TRANSPORT==='rtls'?' on':'')+'" data-v="rtls">'+cl('rtls')+'</div><div class="o irf6u'+(TRANSPORT==='ckdyx'?' on':'')+'" data-v="ckdyx">'+cl('epoxy')+'</div></div></div>'+
+      '<div class="srow"><div><div class="sl irf6u">znjk</div><div class="sd irf6u">'+cl('endpoint · reconnects next load')+'</div></div></div>'+
       '</div>';
     return '<div class="pad">'+k+'</div>';
   }
@@ -399,8 +400,8 @@
       var ti=el.querySelector('.set-title');if(ti){ti.value=localStorage.getItem('os_mask_t')||'';ti.addEventListener('input',function(){applyTitle(ti.value)})}
       var ii=el.querySelector('.set-icon');if(ii){ii.value=localStorage.getItem('os_mask_i')||'';ii.addEventListener('change',function(){applyIcon(ii.value)})}
       var cp=el.querySelector('.set-color');if(cp){var cc=localStorage.getItem('os_accent')||'#8f8fe0';if(/^#[0-9a-fA-F]{6}$/.test(cc))cp.value=cc;if(ACCENTS.indexOf(cc)<0)cp.parentNode.classList.add('on');cp.addEventListener('input',function(){var sw=el.querySelector('.sw[data-sw="accent"]');if(sw)sw.querySelectorAll('b').forEach(function(x){x.classList.remove('on')});cp.parentNode.classList.add('on');applyAccent(cp.value)})}
-      var pk=el.querySelector('.set-panic');if(pk){pk.value=localStorage.getItem('os_panic_k')||'';pk.addEventListener('keydown',function(e){e.preventDefault();pk.value=e.key;localStorage.setItem('os_panic_k',e.key)})}
-      var pu=el.querySelector('.set-panicurl');if(pu){pu.value=localStorage.getItem('os_panic_u')||'';pu.addEventListener('change',function(){localStorage.setItem('os_panic_u',pu.value)})}
+      var pk=el.querySelector('.set-pk');if(pk){pk.value=localStorage.getItem('os_pk9')||'';pk.addEventListener('keydown',function(e){e.preventDefault();pk.value=e.key;localStorage.setItem('os_pk9',e.key)})}
+      var pu=el.querySelector('.set-pu');if(pu){pu.value=localStorage.getItem('os_pu9')||'';pu.addEventListener('change',function(){localStorage.setItem('os_pu9',pu.value)})}
       return;
     }
   }
@@ -423,11 +424,11 @@
     var ow=desk.clientWidth,oh=desk.clientHeight,ww=Math.min(660,ow-80),wh=Math.min(440,oh-80);
     var left=(ow-ww)/2+(offset%6)*28-70,top=Math.max(10,(oh-wh)/2-24)+(offset%6)*24;offset++;
     el.style.width=ww+'px';el.style.height=wh+'px';el.style.left=Math.max(8,left)+'px';el.style.top=top+'px';
-    el.innerHTML='<div class="titlebar"><div class="tb-title"><span class="tic">'+ic(k)+'</span>'+a.t+'</div>'+
+    el.innerHTML='<div class="titlebar"><div class="tb-title irf6u"><span class="tic">'+ic(k)+'</span>'+cl(a.t)+'</div>'+
       '<div class="win-ctrls">'+
-        '<button class="wc" data-a="min" title="Minimize">'+ic('wmin')+'</button>'+
-        '<button class="wc wmax" data-a="max" title="Maximize">'+ic('wmax')+'</button>'+
-        '<button class="wc close" data-a="close" title="Close">'+ic('wclose')+'</button>'+
+        '<button class="wc" data-a="min">'+ic('wmin')+'</button>'+
+        '<button class="wc wmax" data-a="max">'+ic('wmax')+'</button>'+
+        '<button class="wc close" data-a="close">'+ic('wclose')+'</button>'+
       '</div></div><div class="wbody">'+content(k)+'</div>'+
       '<i class="rh rh-e" data-d="e"></i><i class="rh rh-w" data-d="w"></i><i class="rh rh-s" data-d="s"></i><i class="rh rh-se" data-d="se"></i><i class="rh rh-sw" data-d="sw"></i>';
     desk.appendChild(el);
@@ -475,7 +476,7 @@
   Object.keys(APPS).forEach(function(k){
     if(k==='settings'){var sep=document.createElement('div');sep.className='sh-sep';sep.style.height='22px';dock.appendChild(sep);}
     var a=APPS[k],d=document.createElement('button');d.className='dock-i';
-    d.innerHTML=ic(k)+'<span class="run"></span><span class="tip">'+a.t+'</span>';
+    d.innerHTML=ic(k)+'<span class="run"></span><span class="tip irf6u">'+cl(a.t)+'</span>';
     d.onclick=function(){
       var inst=allWins().filter(function(w){return w.app===k});
       var vis=inst.filter(function(w){return w.el.style.display!=='none'});
@@ -494,7 +495,7 @@
   var iv=setInterval(function(){cur+=Math.ceil((tg-cur)/8);mo.textContent=cur;if(cur>=tg)clearInterval(iv)},45);
 
   (function(){var a=localStorage.getItem('os_accent');if(a)applyAccent(a);applyWall(localStorage.getItem('os_wall')||'particles');var t=localStorage.getItem('os_mask_t');if(t)applyTitle(t);var i=localStorage.getItem('os_mask_i');if(i)applyIcon(i);})();
-  document.addEventListener('keydown',function(e){var pk=localStorage.getItem('os_panic_k');if(!pk)return;var t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||(t&&t.isContentEditable))return;if((e.key||'').toLowerCase()===pk.toLowerCase()){window.location.replace(localStorage.getItem('os_panic_u')||'https://classroom.google.com/')}});
+  document.addEventListener('keydown',function(e){var pk=localStorage.getItem('os_pk9');if(!pk)return;var t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||(t&&t.isContentEditable))return;if((e.key||'').toLowerCase()===pk.toLowerCase()){window.location.replace(localStorage.getItem('os_pu9')||'https://classroom.google.com/')}});
 })();
 </script>
 </body>
