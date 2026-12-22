@@ -296,6 +296,16 @@
     _cp.catch(function(){_cp=null});
     return _cp;
   }
+  function zkApplyHide(w){
+    if(!w)return; try{if(w.__zkh)return;Object.defineProperty(w,'__zkh',{value:1,enumerable:false,configurable:true})}catch(_){return}
+    var FP,toStr; try{FP=w.Function.prototype;toStr=FP.toString}catch(_){return}
+    function f(){var n;try{n=this&&this.__zkn}catch(e){}if(n)return 'function '+n+'() { [native code] }';return toStr.call(this)}
+    try{Object.defineProperty(f,'__zkn',{value:'toString',enumerable:false,configurable:true})}catch(_){}
+    try{Object.defineProperty(FP,'toString',{value:f,writable:true,configurable:true})}catch(_){}
+    function mk(fn,nm){try{if(typeof fn!=='function')return;if(/\[native code\]/.test(toStr.call(fn)))return;Object.defineProperty(fn,'__zkn',{value:nm,enumerable:false,configurable:true})}catch(_){}}
+    try{var NP=w.Navigator&&w.Navigator.prototype;if(NP)['userAgent','platform','languages','webdriver','hardwareConcurrency','plugins','vendor','maxTouchPoints','deviceMemory','language'].forEach(function(p){var d;try{d=Object.getOwnPropertyDescriptor(NP,p)}catch(e){}if(d&&d.get)mk(d.get,p)})}catch(_){}
+    try{[[w.matchMedia,'matchMedia'],[w.WebGLRenderingContext&&w.WebGLRenderingContext.prototype.getParameter,'getParameter'],[w.Permissions&&w.Permissions.prototype.query,'query'],[w.MediaDevices&&w.MediaDevices.prototype.enumerateDevices,'enumerateDevices'],[w.HTMLCanvasElement&&w.HTMLCanvasElement.prototype.toDataURL,'toDataURL'],[w.Element&&w.Element.prototype.getBoundingClientRect,'getBoundingClientRect'],[w.Date&&w.Date.prototype.getTimezoneOffset,'getTimezoneOffset'],[w.Intl&&w.Intl.DateTimeFormat&&w.Intl.DateTimeFormat.prototype.resolvedOptions,'resolvedOptions']].forEach(function(m){mk(m[0],m[1])})}catch(_){}
+  }
   function pluginsFor(win){
     var e=window.$__476557Utils; if(!e) return [];
     var n=[];
@@ -303,7 +313,7 @@
     try{if(e.EventHandlerPlugin)n.push(new e.EventHandlerPlugin())}catch(_){}
     try{if(e.CatchEscapedLinksPlugin)n.push(new e.CatchEscapedLinksPlugin(function(a){navigate(win,String(a));return location.origin+"/__/escaped.html"}))}catch(_){}
     try{if(e.UrlWatcherPlugin)n.push(new e.UrlWatcherPlugin(function(a){setAddr(win,a)}))}catch(_){}
-    try{var MP=e.ManagedPlugin||(window.$__476557Controller&&window.$__476557Controller.ManagedPlugin);if(MP){var wn=win;n.push(new (class extends MP{constructor(){super("zk-navtrap",[])}install(ev){if(super.install)super.install(ev);this.tap(ev.hooks.init.post,function(ctx){try{navTrap(ctx,wn)}catch(_){}})}})())}}catch(_){}
+    try{var MP=e.ManagedPlugin||(window.$__476557Controller&&window.$__476557Controller.ManagedPlugin);if(MP){var wn=win;n.push(new (class extends MP{constructor(){super("zk-navtrap",[])}install(ev){if(super.install)super.install(ev);this.tap(ev.hooks.init.post,function(ctx){try{zkApplyHide(ctx&&ctx.window)}catch(_){}try{navTrap(ctx,wn)}catch(_){}})}})())}}catch(_){}
     return n;
   }
   function navTrap(ctx,win){
