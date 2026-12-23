@@ -296,6 +296,32 @@
     _cp.catch(function(){_cp=null});
     return _cp;
   }
+  var _nosw=null;
+  function buildNosw(){
+    if(_nosw) return _nosw;
+    _nosw=(async function(){
+      var B="https://fastly.jsdelivr.net/gh/zaka13alt/nosw@main/";
+      await loadScript(B+"E3jMv.js");
+      await loadScript(B+"HUMyZ.js");
+      await loadScript(B+"Co4GA.js");
+      await loadScript(B+"bQtBk.js");
+      var wtxt=await (await fetch(B+"Qqp41.js")).text();
+      var connection=new W1I41.W1I41Connection("data:text/javascript;base64,"+btoa(unescape(encodeURIComponent(wtxt))));
+      self.__u22$config.transport=function(){return new u2.meir2Client(connection.getInnerPort())};
+      await connection.setzIWyC(B+"qk17e.mjs",[{wisp:WISP}]);
+      return true;
+    })();
+    _nosw.catch(function(){_nosw=null});
+    return _nosw;
+  }
+  function noswShim(fr,win){
+    return {
+      back:function(){try{fr.contentWindow.history.back()}catch(e){}},
+      forward:function(){try{fr.contentWindow.history.forward()}catch(e){}},
+      reload:function(){try{fr.contentWindow.__u22.reload()}catch(e){}},
+      go:function(u){try{u22Loader.navigate(fr,u);setAddr(win,u)}catch(e){}}
+    };
+  }
   function zkApplyHide(w){
     if(!w)return; try{if(w.__zkh)return;Object.defineProperty(w,'__zkh',{value:1,enumerable:false,configurable:true})}catch(_){return}
     var FP,toStr; try{FP=w.Function.prototype;toStr=FP.toString}catch(_){return}
@@ -410,6 +436,18 @@
     fr.addEventListener('load',function(){load.style.display='none'},{once:true});
     setAddr(win,url);
     try{
+      if(extNoInject()){
+        await buildNosw();
+        view.insertBefore(fr,load);
+        win.frame=noswShim(fr,win);
+        await u22Loader.navigate(fr,url);
+        setAddr(win,url);
+        try{clearInterval(win.__np)}catch(e){}
+        var _last=url;
+        win.__np=setInterval(function(){try{var c=fr.contentWindow&&fr.contentWindow.__u22$url;if(c&&c!==_last){_last=c;setAddr(win,c)}}catch(e){}},700);
+        enableBnav(win);
+        return;
+      }
       var ctrl=await buildController();
       var frame=ctrl.createFrame(fr,{plugins:pluginsFor(win)});
       win.frame=frame;
