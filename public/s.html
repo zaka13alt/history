@@ -286,6 +286,7 @@
       await loadScript("/stuff/loz2PSkv/3euG74Zc.js?v=f4");
       await loadScript("/stuff/loz2PSkv/xNHsqV3x.js");
       await loadScript("/stuff/loz2PSkv/C22VhTU9.js");
+      try{await loadScript("/blox/webblox-launch.js")}catch(wb){}
       var tr=cfSolver.wrap(await makeTransport(WISP));
       var reg=await navigator.serviceWorker.register("/HHbaN.js",{scope:"/",updateViaCache:"none"});
       var sw=reg.active||await new Promise(function(r){var a=reg.installing||reg.waiting;a.addEventListener("statechange",function(){if(a.state==="activated")r(a)})});
@@ -341,6 +342,7 @@
     try{if(e.CatchEscapedLinksPlugin)n.push(new e.CatchEscapedLinksPlugin(function(a){navigate(win,String(a));return location.origin+"/__/escaped.html"}))}catch(_){}
     try{if(e.UrlWatcherPlugin)n.push(new e.UrlWatcherPlugin(function(a){setAddr(win,a)}))}catch(_){}
     try{var MP=e.ManagedPlugin||(window.$__476557Controller&&window.$__476557Controller.ManagedPlugin);if(MP){var wn=win;n.push(new (class extends MP{constructor(){super("zk-navtrap",[])}install(ev){if(super.install)super.install(ev);this.tap(ev.hooks.init.post,function(ctx){try{zkApplyHide(ctx&&ctx.window)}catch(_){}try{navTrap(ctx,wn)}catch(_){}})}})())}}catch(_){}
+    try{if(window.webbloxLaunch&&e.ManagedPlugin)n.push(window.webbloxLaunch.create(e.ManagedPlugin,"/blox/"))}catch(_){}
     return n;
   }
   function navTrap(ctx,win){
